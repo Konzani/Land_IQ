@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { readCache, writeCache } from '../../../lib/supabase/server'
 import type { SoilMetrics } from '../../../lib/spatial/types'
 
@@ -172,7 +172,7 @@ export async function POST(req: Request) {
     textureClass: clay != null && sand != null && silt != null ? textureClass(clay, sand, silt) : null,
     drainage: clay != null && sand != null ? drainageOf(clay, sand) : null,
     samples: results.length,
-    source: 'ISRIC SoilGrids v2.0, 0-30 cm weighted mean',
+    source: 'ISRIC SoilGrids v2.0 (CC BY 4.0)',
   }
 
   await writeCache('soil_cache', cacheKey, metrics)

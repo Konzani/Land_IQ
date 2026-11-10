@@ -1,4 +1,4 @@
-import { buildSampleGrid, pointInRing, zonalStats, type Ring } from './geometry'
+﻿import { buildSampleGrid, pointInRing, zonalStats, type Ring } from './geometry'
 import type { TerrainMetrics } from './types'
 
 const ELEVATION_ENDPOINT = 'https://api.open-meteo.com/v1/elevation'
@@ -77,6 +77,6 @@ export async function analyseTerrain(ring: Ring): Promise<TerrainMetrics> {
     relief: elevationStats.max - elevationStats.min,
     dominantAspect: slopes.length ? aspectLabel(meanBearing) : 'Undifferentiated',
     samples: grid.points.length,
-    source: 'Copernicus DEM GLO-90 via Open-Meteo Elevation API',
+    source: 'Copernicus DEM via Open-Meteo (CC BY 4.0)',
   }
 }

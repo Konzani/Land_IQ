@@ -159,7 +159,7 @@ export async function GET(req: Request) {
     rainfallPattern: peaks >= 2 ? 'bimodal' : peaks === 1 ? 'unimodal' : 'aseasonal',
     monthly,
     yearsAnalysed: yearsCounted,
-    source: `ERA5 reanalysis via Open-Meteo, ${yearsCounted}-year normals`,
+    source: 'ERA5 reanalysis via Open-Meteo (CC BY 4.0)',
   }
 
   await writeCache('climate_cache', gridKey, metrics)
