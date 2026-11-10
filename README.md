@@ -79,7 +79,9 @@ The contact form degrades honestly: if neither Resend nor Supabase is configured
 - **Imagery** — Esri World Imagery tiles.
 
 Soil and climate calls degrade to a labelled warning when the upstream service is unavailable; the report is
-still produced from whatever indicators were retrieved.
+still produced from whatever indicators were retrieved. Both routes express that degradation as
+`200 { available: false, reason }` rather than a 5xx, because some CDNs replace a 5xx body with their own
+error page and the reason would never reach the interface.
 
 ## Notes on the written interpretation
 

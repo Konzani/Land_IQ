@@ -50,15 +50,20 @@ export async function GET(req: Request) {
     timezone: 'auto',
   })
 
-  const res = await fetch(`${ARCHIVE}?${params.toString()}`)
+  const res = await fetch(`${ARCHIVE}?${params.toString()}`, { signal: AbortSignal.timeout(15_000) })
   if (!res.ok) {
-    return NextResponse.json({ error: `Climate archive returned ${res.status}` }, { status: 502 })
+    // 200 with available:false, not 502: CDNs rewrite 5xx bodies with their own
+    // error page, which would hide this reason from the interface.
+    return NextResponse.json({
+      available: false,
+      reason: `The climate archive returned ${res.status}.`,
+    })
   }
 
   const json = (await res.json()) as ArchiveResponse
   const daily = json.daily
   if (!daily?.time?.length) {
-    return NextResponse.json({ error: 'No climate record for this location.' }, { status: 502 })
+    return NextResponse.json({ available: false, reason: 'No climate record exists for this location.' })
   }
 
   // Only calendar years the archive covers end to end make usable normals: the
@@ -71,7 +76,10 @@ export async function GET(req: Request) {
   const completeYears = [...years].filter((y) => y !== startYear && y !== endYear).sort((a, b) => a - b)
 
   if (!completeYears.length) {
-    return NextResponse.json({ error: 'The climate archive returned no complete calendar year.' }, { status: 502 })
+    return NextResponse.json({
+      available: false,
+      reason: 'The climate archive returned no complete calendar year.',
+    })
   }
   const completeSet = new Set(completeYears)
 

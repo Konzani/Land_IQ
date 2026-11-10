@@ -39,7 +39,10 @@ export default function Workspace() {
 
       if (!res.ok || !res.body) {
         const detail = await res.text().catch(() => '')
-        setNarrative(detail || 'The interpretation could not be generated. The measured values above are unaffected.')
+        const friendly = 'The interpretation could not be generated. The measured values above are unaffected.'
+        // A proxy can replace a 5xx body with its own error page, so prefer the
+        // plain-language message over whatever markup came back.
+        setNarrative(res.status >= 500 ? friendly : detail || friendly)
         return
       }
 

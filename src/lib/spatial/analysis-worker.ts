@@ -4,6 +4,20 @@ import type { ClimateMetrics, ParcelAnalysis, SoilMetrics, WorkerMessage } from 
 
 const post = (msg: WorkerMessage) => self.postMessage(msg)
 
+/**
+ * A data route that has nothing useful to return answers 200 with this shape.
+ * Returning 5xx would let a CDN replace the body with its own error page, which
+ * hides the reason from the interface entirely.
+ */
+interface UnavailablePayload {
+  available: false
+  reason?: string
+}
+
+function isUnavailable(value: unknown): value is UnavailablePayload {
+  return !!value && typeof value === 'object' && (value as { available?: unknown }).available === false
+}
+
 function referenceFor(centroid: [number, number]): string {
   const [lon, lat] = centroid
   const band = String.fromCharCode(65 + Math.floor(((lat + 90) / 180) * 26))
@@ -57,7 +71,12 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
         signal: AbortSignal.timeout(15_000),
       })
       if (!res.ok) throw new Error(await readError(res))
-      soil = (await res.json()) as SoilMetrics
+      const payload = (await res.json()) as SoilMetrics | UnavailablePayload
+      if (isUnavailable(payload)) {
+        post({ type: 'warning', stage: 'soil', message: payload.reason || 'The soil service is unavailable.' })
+      } else {
+        soil = payload
+      }
     } catch (err) {
       post({ type: 'warning', stage: 'soil', message: readMessage(err) })
     }
@@ -70,7 +89,12 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
         signal: AbortSignal.timeout(25_000),
       })
       if (!res.ok) throw new Error(await readError(res))
-      climate = (await res.json()) as ClimateMetrics
+      const payload = (await res.json()) as ClimateMetrics | UnavailablePayload
+      if (isUnavailable(payload)) {
+        post({ type: 'warning', stage: 'climate', message: payload.reason || 'The climate service is unavailable.' })
+      } else {
+        climate = payload
+      }
     } catch (err) {
       post({ type: 'warning', stage: 'climate', message: readMessage(err) })
     }

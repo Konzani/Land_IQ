@@ -140,10 +140,13 @@ export async function POST(req: Request) {
 
   if (!results.length) {
     const reason = failures[0] ?? 'no response from SoilGrids'
-    return NextResponse.json(
-      { error: `SoilGrids did not return data for this parcel (${reason}).` },
-      { status: 502 },
-    )
+    // Deliberately 200, not 502: some CDNs rewrite a 5xx body with their own error
+    // page, which hides the reason from the UI. `available: false` keeps the
+    // contract explicit and the explanation intact.
+    return NextResponse.json({
+      available: false,
+      reason: `SoilGrids did not return data for this parcel (${reason}).`,
+    })
   }
 
   const pick = (key: string) => mean(results.map((r) => r[key]).filter((n): n is number => n != null))
