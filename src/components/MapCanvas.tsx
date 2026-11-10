@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import L from 'leaflet'
+// leaflet-global must be imported before 'leaflet-draw': the plugin is a plain
+// IIFE that expects a global `L`, which webpack's Leaflet module never sets.
+import L from '../lib/leaflet-global'
 import 'leaflet-draw'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'

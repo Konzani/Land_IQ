@@ -17,11 +17,19 @@ interface ArchiveResponse {
 
 export async function GET(req: Request) {
   const url = new URL(req.url)
-  const lat = Number(url.searchParams.get('lat'))
-  const lon = Number(url.searchParams.get('lon'))
+  const latParam = url.searchParams.get('lat')
+  const lonParam = url.searchParams.get('lon')
+  const lat = Number(latParam)
+  const lon = Number(lonParam)
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-    return NextResponse.json({ error: 'Supply numeric lat and lon parameters.' }, { status: 400 })
+  // Number(null) is 0, so an absent parameter used to pass validation and return
+  // a full record for 0°N 0°E. Reject missing, blank, non-numeric and out-of-range.
+  const missing = latParam === null || lonParam === null || !latParam.trim() || !lonParam.trim()
+  if (missing || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    return NextResponse.json(
+      { error: 'Supply numeric lat (-90 to 90) and lon (-180 to 180) parameters.' },
+      { status: 400 },
+    )
   }
 
   const gridKey = `${(Math.round(lat * 10) / 10).toFixed(1)},${(Math.round(lon * 10) / 10).toFixed(1)}`
@@ -53,6 +61,20 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'No climate record for this location.' }, { status: 502 })
   }
 
+  // Only calendar years the archive covers end to end make usable normals: the
+  // current partial year and the truncated first year would otherwise inflate
+  // every monthly and annual figure.
+  const startYear = start.getFullYear()
+  const endYear = end.getFullYear()
+  const years = new Set<number>()
+  for (const date of daily.time) years.add(Number(date.slice(0, 4)))
+  const completeYears = [...years].filter((y) => y !== startYear && y !== endYear).sort((a, b) => a - b)
+
+  if (!completeYears.length) {
+    return NextResponse.json({ error: 'The climate archive returned no complete calendar year.' }, { status: 502 })
+  }
+  const completeSet = new Set(completeYears)
+
   const monthlyRain = Array.from({ length: 12 }, () => [] as number[])
   const monthlyTMax = Array.from({ length: 12 }, () => [] as number[])
   const monthlyTMin = Array.from({ length: 12 }, () => [] as number[])
@@ -69,6 +91,7 @@ export async function GET(req: Request) {
     const date = daily.time[i]
     const month = Number(date.slice(5, 7)) - 1
     const year = Number(date.slice(0, 4))
+    if (!completeSet.has(year)) continue
     const tMax = daily.temperature_2m_max[i]
     const tMin = daily.temperature_2m_min[i]
     const rain = daily.precipitation_sum[i]
@@ -90,8 +113,7 @@ export async function GET(req: Request) {
   }
 
   const avg = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0)
-  const completeYears = Array.from(yearlyRain.entries()).filter(([y]) => y !== start.getFullYear() && y !== end.getFullYear())
-  const yearsCounted = completeYears.length || 1
+  const yearsCounted = completeYears.length
 
   const monthly: MonthlyClimate[] = monthlyRain.map((rains, m) => ({
     month: m + 1,
@@ -100,9 +122,7 @@ export async function GET(req: Request) {
     tMinC: avg(monthlyTMin[m]),
   }))
 
-  const annualRainfallMm = completeYears.length
-    ? completeYears.reduce((a, [, v]) => a + v, 0) / completeYears.length
-    : monthly.reduce((a, m) => a + m.rainfallMm, 0)
+  const annualRainfallMm = completeYears.reduce((a, y) => a + (yearlyRain.get(y) ?? 0), 0) / yearsCounted
 
   const longRainsMm = monthly.slice(2, 5).reduce((a, m) => a + m.rainfallMm, 0)
   const shortRainsMm = monthly.slice(9, 12).reduce((a, m) => a + m.rainfallMm, 0)

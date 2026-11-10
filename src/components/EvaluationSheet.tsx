@@ -19,6 +19,27 @@ const STAGES: { id: WorkerStage; label: string }[] = [
   { id: 'scoring', label: 'Suitability scoring' },
 ]
 
+function StageList({ activeIndex }: { activeIndex: number }) {
+  return (
+    <ol className="space-y-2">
+      {STAGES.map((s, i) => {
+        const state = activeIndex > i ? 'done' : activeIndex === i ? 'active' : 'pending'
+        return (
+          <li key={s.id} className="flex items-center gap-3 text-sm">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                state === 'done' ? 'bg-field' : state === 'active' ? 'animate-pulse bg-nitisol' : 'bg-rule'
+              }`}
+              aria-hidden
+            />
+            <span className={state === 'pending' ? 'text-ink-faint' : 'text-ink-soft'}>{s.label}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 interface Props {
   status: SheetStatus
   stage: WorkerStage | null
@@ -99,6 +120,19 @@ export default function EvaluationSheet({
         </div>
       )}
 
+      {(status === 'working' || status === 'ready') && !analysis && (
+        <div className="flex flex-1 flex-col justify-center gap-7 p-7">
+          <div>
+            <h2 className="font-sheet text-xl text-ink">Reading the land…</h2>
+            <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-ink-soft">
+              Sampling terrain, soil and ten years of climate for the boundary you drew. This usually takes a
+              few seconds.
+            </p>
+          </div>
+          <StageList activeIndex={activeIndex} />
+        </div>
+      )}
+
       {(status === 'working' || status === 'ready') && analysis && (
         <>
           <header className="border-b border-rule px-7 pb-5 pt-7">
@@ -123,24 +157,7 @@ export default function EvaluationSheet({
           </header>
 
           <div className="flex-1 space-y-8 overflow-y-auto px-7 py-6">
-            {status === 'working' && (
-              <ol className="space-y-2">
-                {STAGES.map((s, i) => {
-                  const state = activeIndex > i ? 'done' : activeIndex === i ? 'active' : 'pending'
-                  return (
-                    <li key={s.id} className="flex items-center gap-3 text-sm">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          state === 'done' ? 'bg-field' : state === 'active' ? 'animate-pulse bg-nitisol' : 'bg-rule'
-                        }`}
-                        aria-hidden
-                      />
-                      <span className={state === 'pending' ? 'text-ink-faint' : 'text-ink-soft'}>{s.label}</span>
-                    </li>
-                  )
-                })}
-              </ol>
-            )}
+            {status === 'working' && <StageList activeIndex={activeIndex} />}
 
             {warnings.length > 0 && (
               <div className="border-l-2 border-ochre pl-3">

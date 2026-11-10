@@ -57,7 +57,9 @@ export async function POST(req: Request) {
     })
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error'
-    return new Response(`The reporting model rejected the request: ${message}`, { status: 502 })
+    // Prompt assembly happens inside this block, so do not blame the model for
+    // every failure; report it as a generation failure instead.
+    return new Response(`The report could not be generated: ${message}`, { status: 502 })
   }
 
   const encoder = new TextEncoder()

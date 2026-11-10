@@ -45,6 +45,9 @@ async function queryPoint(lon: number, lat: number) {
 
   const res = await fetch(`${ENDPOINT}?${params.toString()}`, {
     headers: { accept: 'application/json' },
+    // Without a deadline a stalled SoilGrids request can hold the whole parcel
+    // analysis open indefinitely.
+    signal: AbortSignal.timeout(10_000),
   })
   if (!res.ok) throw new Error(`SoilGrids returned ${res.status}`)
   const json = (await res.json()) as { properties?: { layers?: IsricLayer[] } }
@@ -83,17 +86,27 @@ export async function POST(req: Request) {
   const cached = await readCache<SoilMetrics>('soil_cache', cacheKey, CACHE_MS)
   if (cached) return NextResponse.json(cached)
 
+  // Sample points are independent, so fetch them together: five sequential
+  // requests can otherwise stack up to five timeouts before the parcel answers.
+  const settled = await Promise.allSettled(points.map(([lon, lat]) => queryPoint(lon, lat)))
   const results: Record<string, number>[] = []
-  for (const [lon, lat] of points) {
-    try {
-      results.push(await queryPoint(lon, lat))
-    } catch {
-      // A single failed sample should not sink the whole read.
+  const failures: string[] = []
+  for (const outcome of settled) {
+    if (outcome.status === 'fulfilled') {
+      results.push(outcome.value)
+    } else {
+      // A single failed sample should not sink the whole read, but the reason has
+      // to survive so a total outage is not reported as a missing parcel.
+      failures.push(outcome.reason instanceof Error ? outcome.reason.message : 'unknown error')
     }
   }
 
   if (!results.length) {
-    return NextResponse.json({ error: 'SoilGrids did not return data for this parcel.' }, { status: 502 })
+    const reason = failures[0] ?? 'no response from SoilGrids'
+    return NextResponse.json(
+      { error: `SoilGrids did not return data for this parcel (${reason}).` },
+      { status: 502 },
+    )
   }
 
   const pick = (key: string) => mean(results.map((r) => r[key]).filter((n): n is number => n != null))
