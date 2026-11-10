@@ -97,7 +97,13 @@ export async function POST(req: Request) {
     } else {
       // A single failed sample should not sink the whole read, but the reason has
       // to survive so a total outage is not reported as a missing parcel.
-      failures.push(outcome.reason instanceof Error ? outcome.reason.message : 'unknown error')
+      const reason = outcome.reason
+      const name = reason && typeof reason === 'object' ? (reason as { name?: string }).name : undefined
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        failures.push('SoilGrids did not respond within 10 seconds')
+      } else {
+        failures.push(reason instanceof Error ? reason.message : 'unknown error')
+      }
     }
   }
 

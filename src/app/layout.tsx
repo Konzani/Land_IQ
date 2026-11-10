@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Public_Sans } from 'next/font/google'
+import { absoluteUrl, siteConfig } from '@/lib/site'
 import './globals.css'
 
 const fraunces = Fraunces({
@@ -15,14 +16,48 @@ const publicSans = Public_Sans({
   variable: '--font-public-sans',
 })
 
+const title = `${siteConfig.name} — ${siteConfig.tagline.toLowerCase()} for any parcel`
+
 export const metadata: Metadata = {
-  title: 'LandIQ — land suitability assessment',
-  description:
-    'Draw a parcel boundary and get a measured soil, terrain and climate profile with a ranked crop suitability assessment, downloadable as a report.',
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: title,
+    template: `%s · ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  keywords: [
+    'land suitability',
+    'crop suitability',
+    'parcel assessment',
+    'soil analysis',
+    'agronomy',
+    'Kenya agriculture',
+    'SoilGrids',
+    'farmland evaluation',
+  ],
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  alternates: { canonical: '/' },
+  category: 'agriculture',
   openGraph: {
-    title: 'LandIQ',
-    description: 'Land suitability assessment from a drawn boundary.',
     type: 'website',
+    url: '/',
+    siteName: siteConfig.name,
+    title,
+    description: siteConfig.description,
+    locale: 'en_KE',
+  },
+  twitter: {
+    card: 'summary',
+    title,
+    description: siteConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
   },
 }
 
@@ -33,10 +68,49 @@ export const viewport: Viewport = {
   maximumScale: 1,
 }
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': absoluteUrl('/#organization'),
+      name: siteConfig.name,
+      url: siteConfig.url,
+      email: siteConfig.contactEmail,
+      description: siteConfig.description,
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': absoluteUrl('/#app'),
+      name: siteConfig.name,
+      url: siteConfig.url,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      description: siteConfig.description,
+      publisher: { '@id': absoluteUrl('/#organization') },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: [
+        'Parcel boundary drawing on satellite imagery',
+        'Soil indicators from ISRIC SoilGrids',
+        'Ten-year climate normals from Open-Meteo',
+        'Ranked crop suitability scoring',
+        'Downloadable PDF assessment',
+      ],
+    },
+  ],
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${publicSans.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          // Structured data is a static object; escaping < keeps it safe inline.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+        />
+      </body>
     </html>
   )
 }

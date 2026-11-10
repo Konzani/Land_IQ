@@ -93,16 +93,30 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
 }
 
 function readMessage(err: unknown): string {
+  if (err && typeof err === 'object' && 'name' in err) {
+    const name = (err as { name?: string }).name
+    if (name === 'TimeoutError' || name === 'AbortError') return 'The data service did not answer in time.'
+  }
+  if (err instanceof TypeError) return 'The data service could not be reached.'
   return err instanceof Error ? err.message : 'Unexpected failure during analysis.'
 }
 
 async function readError(res: Response): Promise<string> {
+  // Read once as text: a crashed route can answer with an HTML error page, and
+  // "Request failed with status 502" alone tells the user nothing useful.
+  const text = await res.text().catch(() => '')
   try {
-    const body = (await res.json()) as { error?: string }
-    return body.error ?? `Request failed with status ${res.status}`
+    const body = JSON.parse(text) as { error?: string }
+    if (body?.error) return body.error
   } catch {
-    return `Request failed with status ${res.status}`
+    // Not JSON; fall through to the plain-text path.
   }
+  const snippet = text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 140)
+  return snippet ? `${snippet} (HTTP ${res.status})` : `The service returned HTTP ${res.status}.`
 }
 
 export {}

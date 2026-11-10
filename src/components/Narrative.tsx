@@ -77,10 +77,6 @@ export default function Narrative({ text, streaming }: { text: string; streaming
         {blocks}
         {streaming && <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-nitisol align-text-bottom" />}
       </div>
-      <p className="label-note mt-4">
-        Written by a language model from the measured values above. Treat it as interpretation, not as a substitute for a
-        field visit.
-      </p>
     </section>
   )
 }

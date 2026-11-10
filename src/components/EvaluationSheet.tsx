@@ -1,7 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
-import type { ParcelAnalysis, WorkerStage } from '../lib/spatial/types'
+import type { AnalysisWarning, ParcelAnalysis, WorkerStage } from '../lib/spatial/types'
 import type { CropAssessment } from '../lib/agronomy/suitability'
 import { formatDMS } from '../lib/spatial/geometry'
 import { buildReport, downloadReport } from '../lib/report/pdf'
@@ -19,19 +20,39 @@ const STAGES: { id: WorkerStage; label: string }[] = [
   { id: 'scoring', label: 'Suitability scoring' },
 ]
 
+const stageLabel = (id: WorkerStage) => STAGES.find((s) => s.id === id)?.label ?? 'Data'
+
 function StageList({ activeIndex }: { activeIndex: number }) {
   return (
-    <ol className="space-y-2">
+    <ol className="space-y-2.5">
       {STAGES.map((s, i) => {
         const state = activeIndex > i ? 'done' : activeIndex === i ? 'active' : 'pending'
         return (
-          <li key={s.id} className="flex items-center gap-3 text-sm">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                state === 'done' ? 'bg-field' : state === 'active' ? 'animate-pulse bg-nitisol' : 'bg-rule'
-              }`}
-              aria-hidden
-            />
+          <li
+            key={s.id}
+            className="stage-row flex items-center gap-3 text-sm"
+            style={{ animationDelay: `${i * 70}ms` }}
+          >
+            <span className="relative flex h-3 w-3 shrink-0 items-center justify-center" aria-hidden>
+              {state === 'done' ? (
+                <svg
+                  viewBox="0 0 12 12"
+                  className="h-3 w-3 text-field"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M2.4 6.3 4.9 8.7 9.6 3.5" />
+                </svg>
+              ) : (
+                <>
+                  {state === 'active' && <span className="absolute inset-0 animate-ping rounded-full bg-nitisol/25" />}
+                  <span className={`h-1.5 w-1.5 rounded-full ${state === 'active' ? 'bg-nitisol' : 'bg-rule'}`} />
+                </>
+              )}
+            </span>
             <span className={state === 'pending' ? 'text-ink-faint' : 'text-ink-soft'}>{s.label}</span>
           </li>
         )
@@ -40,10 +61,60 @@ function StageList({ activeIndex }: { activeIndex: number }) {
   )
 }
 
+/**
+ * A quiet, document-like progress mark: the parcel outline traces itself, a
+ * survey line sweeps across it, and the sample points appear one by one. It is
+ * decorative, so it is hidden from assistive technology; the stage list and the
+ * live region carry the real progress information.
+ */
+function SurveyTrace() {
+  const outline = '46,98 46,42 118,20 214,50 214,98 128,110'
+  const points: [number, number][] = [
+    [92, 72],
+    [126, 58],
+    [168, 70],
+    [146, 92],
+    [192, 80],
+  ]
+
+  return (
+    <svg viewBox="0 0 260 124" className="h-auto w-[190px]" aria-hidden focusable="false">
+      <polygon
+        points={outline}
+        fill="none"
+        stroke="#C4BEAE"
+        strokeWidth="1"
+        strokeLinejoin="round"
+        className="survey-line"
+      />
+      <polygon
+        points={outline}
+        fill="rgba(138,60,34,0.05)"
+        stroke="#8A3C22"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+        className="survey-line-inner"
+      />
+      <line x1="34" y1="24" x2="228" y2="24" stroke="#8A3C22" strokeOpacity="0.45" strokeWidth="1" className="survey-scan" />
+      {points.map(([cx, cy], i) => (
+        <circle
+          key={`${cx}-${cy}`}
+          cx={cx}
+          cy={cy}
+          r="2.3"
+          fill="#4E6636"
+          className="survey-dot"
+          style={{ animationDelay: `${i * 300}ms` }}
+        />
+      ))}
+    </svg>
+  )
+}
+
 interface Props {
   status: SheetStatus
   stage: WorkerStage | null
-  warnings: string[]
+  warnings: AnalysisWarning[]
   error: string | null
   analysis: ParcelAnalysis | null
   assessments: CropAssessment[]
@@ -83,7 +154,13 @@ export default function EvaluationSheet({
   const activeIndex = stage ? STAGES.findIndex((s) => s.id === stage) : -1
 
   return (
-    <aside className="sheet-surface flex h-full flex-col shadow-sheet">
+    <aside className="sheet-surface relative flex h-full flex-col shadow-sheet">
+      {status === 'working' && (
+        <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-rule/30" aria-hidden>
+          <div className="progress-hairline h-full w-1/3 bg-nitisol/70" />
+        </div>
+      )}
+
       {status === 'empty' && (
         <div className="flex flex-1 flex-col justify-end p-7">
           <h2 className="max-w-[22ch] font-sheet text-[26px] leading-[1.15] text-ink">
@@ -121,12 +198,16 @@ export default function EvaluationSheet({
       )}
 
       {(status === 'working' || status === 'ready') && !analysis && (
-        <div className="flex flex-1 flex-col justify-center gap-7 p-7">
+        <div
+          className="flex flex-1 flex-col justify-center gap-8 p-7"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <SurveyTrace />
           <div>
             <h2 className="font-sheet text-xl text-ink">Reading the land…</h2>
-            <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-ink-soft">
-              Sampling terrain, soil and ten years of climate for the boundary you drew. This usually takes a
-              few seconds.
+            <p className="mt-2 max-w-[40ch] text-sm leading-relaxed text-ink-soft">
+              Sampling terrain, soil and ten years of climate across the boundary you drew.
             </p>
           </div>
           <StageList activeIndex={activeIndex} />
@@ -163,8 +244,9 @@ export default function EvaluationSheet({
               <div className="border-l-2 border-ochre pl-3">
                 <p className="text-sm text-ink">Partial data</p>
                 {warnings.map((w) => (
-                  <p key={w} className="label-note mt-1">
-                    {w}
+                  <p key={`${w.stage}-${w.message}`} className="label-note mt-1">
+                    <span className="uppercase tracking-[0.1em]">{stageLabel(w.stage)}: </span>
+                    {w.message}
                   </p>
                 ))}
               </div>
@@ -190,6 +272,24 @@ export default function EvaluationSheet({
           </footer>
         </>
       )}
+
+      <nav
+        aria-label="Site information"
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule/60 px-7 py-3"
+      >
+        <p className="text-micro text-ink-faint">Measured data, modelled interpretation.</p>
+        <div className="flex items-center gap-4">
+          <Link href="/contact" className="sheet-link">
+            How results are made
+          </Link>
+          <Link href="/privacy" className="sheet-link">
+            Privacy
+          </Link>
+          <Link href="/dmca" className="sheet-link">
+            DMCA
+          </Link>
+        </div>
+      </nav>
     </aside>
   )
 }

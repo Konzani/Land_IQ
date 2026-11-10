@@ -59,6 +59,12 @@ export interface ParcelAnalysis {
 
 export type WorkerStage = 'geometry' | 'terrain' | 'soil' | 'climate' | 'scoring'
 
+/** A degraded data source, kept with its stage so the UI can label it. */
+export interface AnalysisWarning {
+  stage: WorkerStage
+  message: string
+}
+
 export type WorkerMessage =
   | { type: 'progress'; stage: WorkerStage; label: string }
   | { type: 'warning'; stage: WorkerStage; message: string }

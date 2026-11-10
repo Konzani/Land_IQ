@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Ring } from '../lib/spatial/geometry'
-import type { ParcelAnalysis, WorkerMessage, WorkerStage } from '../lib/spatial/types'
+import type { AnalysisWarning, ParcelAnalysis, WorkerMessage, WorkerStage } from '../lib/spatial/types'
 import { rankCrops, type CropAssessment } from '../lib/agronomy/suitability'
 import MapCanvas from './MapCanvas'
 import EvaluationSheet, { type SheetStatus } from './EvaluationSheet'
@@ -14,7 +14,7 @@ export default function Workspace() {
 
   const [status, setStatus] = useState<SheetStatus>('empty')
   const [stage, setStage] = useState<WorkerStage | null>(null)
-  const [warnings, setWarnings] = useState<string[]>([])
+  const [warnings, setWarnings] = useState<AnalysisWarning[]>([])
   const [error, setError] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<ParcelAnalysis | null>(null)
   const [assessments, setAssessments] = useState<CropAssessment[]>([])
@@ -68,7 +68,11 @@ export default function Workspace() {
       if (msg.type === 'progress') {
         setStage(msg.stage)
       } else if (msg.type === 'warning') {
-        setWarnings((prev) => (prev.includes(msg.message) ? prev : [...prev, msg.message]))
+        setWarnings((prev) =>
+          prev.some((w) => w.stage === msg.stage && w.message === msg.message)
+            ? prev
+            : [...prev, { stage: msg.stage, message: msg.message }],
+        )
       } else if (msg.type === 'failed') {
         setError(msg.message)
         setStatus('error')

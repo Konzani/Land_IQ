@@ -57,6 +57,83 @@
   .map-control:disabled {
     @apply cursor-not-allowed opacity-40;
   }
+
+  /* Long-form legal and informational pages. */
+  .prose-legal h2 {
+    @apply mt-9 font-sheet text-xl leading-snug text-ink;
+  }
+
+  .prose-legal h3 {
+    @apply mt-6 font-sheet text-base text-ink;
+  }
+
+  .prose-legal p {
+    @apply mt-3 text-sm leading-relaxed text-ink-soft;
+  }
+
+  .prose-legal ul {
+    @apply mt-3 space-y-2 pl-5 text-sm leading-relaxed text-ink-soft;
+  }
+
+  .prose-legal li {
+    @apply list-disc marker:text-nitisol;
+  }
+
+  .prose-legal code {
+    @apply rounded-[2px] bg-ink/5 px-1 py-0.5 text-[0.85em];
+  }
+
+  .prose-legal a {
+    @apply text-nitisol underline decoration-nitisol/30 underline-offset-2 transition-colors;
+  }
+
+  .prose-legal a:hover {
+    @apply decoration-nitisol;
+  }
+
+  .prose-legal strong {
+    @apply font-semibold text-ink;
+  }
+
+  .notice {
+    @apply mt-4 border-l-2 border-ochre pl-4 text-sm leading-relaxed text-ink-soft;
+  }
+
+  /* Discreet footer links inside the assessment sheet. */
+  .sheet-link {
+    @apply text-micro uppercase tracking-[0.12em] text-ink-faint transition-colors;
+  }
+
+  .sheet-link:hover {
+    @apply text-nitisol;
+  }
+
+  /* Analysis progress: a surveyed parcel that traces itself while the worker runs. */
+  .stage-row {
+    animation: stage-in 520ms cubic-bezier(0.22, 0.75, 0.3, 1) both;
+  }
+
+  .survey-line {
+    stroke-dasharray: 340;
+    animation: survey-draw 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .survey-line-inner {
+    stroke-dasharray: 340;
+    animation: survey-draw 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) 180ms infinite;
+  }
+
+  .survey-scan {
+    animation: survey-scan 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .survey-dot {
+    animation: survey-dot 3.4s ease-in-out infinite;
+  }
+
+  .progress-hairline {
+    animation: progress-sweep 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
 }
 
 @keyframes score-fill {
@@ -111,6 +188,78 @@
   display: none !important;
 }
 
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes survey-draw {
+  0% {
+    stroke-dashoffset: 340;
+    opacity: 0.15;
+  }
+  35% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -340;
+    opacity: 0.15;
+  }
+}
+
+@keyframes survey-scan {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(66px);
+    opacity: 0;
+  }
+}
+
+@keyframes survey-dot {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  68%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -118,5 +267,32 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Keep the survey graphic legible when motion is suppressed. */
+  .survey-line,
+  .survey-line-inner {
+    animation: none !important;
+    stroke-dasharray: none;
+    opacity: 0.55;
+  }
+
+  .survey-scan,
+  .survey-dot,
+  .progress-hairline {
+    animation: none !important;
+  }
+
+  .survey-scan {
+    display: none;
+  }
+
+  .survey-dot {
+    opacity: 0.75;
+    transform: none;
+  }
+
+  .progress-hairline {
+    opacity: 0.55;
   }
 }

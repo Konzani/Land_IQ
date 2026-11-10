@@ -21,11 +21,24 @@ create table if not exists public.report_requests (
 
 create index if not exists report_requests_ip_time on public.report_requests (ip, created_at desc);
 
+-- Contact form submissions. Only written to when no mail provider is configured.
+create table if not exists public.contact_messages (
+  id bigserial primary key,
+  name text not null,
+  email text not null,
+  topic text not null default 'Something else',
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists contact_messages_created on public.contact_messages (created_at desc);
+
 -- Service-role only. No anon or authenticated policies are granted, so RLS
 -- being enabled with zero policies is the intended lockdown.
 alter table public.soil_cache enable row level security;
 alter table public.climate_cache enable row level security;
 alter table public.report_requests enable row level security;
+alter table public.contact_messages enable row level security;
 
 create or replace function public.check_rate_limit(user_ip text, max_per_hour int default 20)
 returns boolean
