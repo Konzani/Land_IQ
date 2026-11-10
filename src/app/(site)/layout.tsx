@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import Logo from '@/components/Logo'
 import { siteConfig, siteNav } from '@/lib/site'
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
@@ -7,8 +8,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-[100dvh] flex-col bg-canvas text-linen">
       <header className="border-b border-white/10">
         <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-5 sm:px-8">
-          <Link href="/" className="flex items-baseline gap-3">
-            <span className="font-sheet text-lg leading-none text-linen-pale">{siteConfig.name}</span>
+          <Link href="/" className="flex items-baseline gap-3 text-linen-pale">
+            <Logo labelClassName="font-sheet text-lg" markClassName="h-6 w-6" />
             <span className="hidden text-micro uppercase tracking-[0.16em] text-linen/40 sm:inline">
               {siteConfig.tagline}
             </span>

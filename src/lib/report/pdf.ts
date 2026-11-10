@@ -225,6 +225,48 @@ export interface ReportInput {
   narrative: string
 }
 
+// Same parcel-boundary mark as components/Logo.tsx, redrawn with pdf-lib so the
+// report carries the identity without an embedded image.
+const MARK_OUTLINE: [number, number][] = [
+  [8.6, 14.2],
+  [17.4, 6.7],
+  [30, 9.4],
+  [33.3, 21.5],
+  [24.5, 33],
+  [10.2, 29.1],
+]
+const MARK_CENTROID: [number, number] = [20.1, 19.5]
+const MARK_TICK: [[number, number], [number, number]] = [
+  [25.9, 29.8],
+  [34.4, 37.1],
+]
+
+function drawLogoMark(page: PDFPage, x: number, y: number, size: number, color: RGB) {
+  const scale = size / 40
+  const px = (v: number) => x + v * scale
+  const py = (v: number) => y + (40 - v) * scale
+  const thickness = 2.4 * scale
+
+  for (let i = 0; i < MARK_OUTLINE.length; i += 1) {
+    const [ax, ay] = MARK_OUTLINE[i]
+    const [bx, by] = MARK_OUTLINE[(i + 1) % MARK_OUTLINE.length]
+    page.drawLine({
+      start: { x: px(ax), y: py(ay) },
+      end: { x: px(bx), y: py(by) },
+      thickness,
+      color,
+    })
+  }
+
+  page.drawCircle({ x: px(MARK_CENTROID[0]), y: py(MARK_CENTROID[1]), size: 2.6 * scale, color })
+  page.drawLine({
+    start: { x: px(MARK_TICK[0][0]), y: py(MARK_TICK[0][1]) },
+    end: { x: px(MARK_TICK[1][0]), y: py(MARK_TICK[1][1]) },
+    thickness,
+    color,
+  })
+}
+
 export async function buildReport({ analysis, assessments, narrative }: ReportInput): Promise<Blob> {
   const doc = await PDFDocument.create()
   const regular = await doc.embedFont(StandardFonts.Helvetica)
@@ -235,6 +277,7 @@ export async function buildReport({ analysis, assessments, narrative }: ReportIn
   const [lon, lat] = parcel.centroid
 
   sheet.text('Land suitability assessment', { size: 19, bold: true, color: INK, leading: 26 })
+  drawLogoMark(sheet.current, MARGIN + CONTENT - 26, A4[1] - MARGIN - 26, 26, NITISOL)
   sheet.text(`Parcel ${analysis.reference}`, { size: 9.5, color: FAINT, leading: 16 })
   sheet.gap(6)
   sheet.rule(NITISOL)

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { readCache, writeCache } from '../../../lib/supabase/server'
 import type { SoilMetrics } from '../../../lib/spatial/types'
 
@@ -139,6 +139,11 @@ export async function POST(req: Request) {
   }
 
   if (!results.length) {
+    // A previous reading of this grid cell is better than a blank gap: serve it
+    // flagged as stale rather than dropping soil from the assessment entirely.
+    const stale = await readCache<SoilMetrics>('soil_cache', cacheKey, Number.MAX_SAFE_INTEGER)
+    if (stale) return NextResponse.json({ ...stale, stale: true })
+
     const reason = failures[0] ?? 'no response from SoilGrids'
     // Deliberately 200, not 502: some CDNs rewrite a 5xx body with their own error
     // page, which hides the reason from the UI. `available: false` keeps the

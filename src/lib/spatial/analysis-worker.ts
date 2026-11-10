@@ -4,6 +4,14 @@ import type { ClimateMetrics, ParcelAnalysis, SoilMetrics, WorkerMessage } from 
 
 const post = (msg: WorkerMessage) => self.postMessage(msg)
 
+// What the visitor sees when one source is down. The underlying reason is logged
+// for whoever is on support, not printed in the interface.
+const UNAVAILABLE = {
+  terrain: 'Terrain data could not be read for this area.',
+  soil: 'Soil data is temporarily unavailable for this area.',
+  climate: 'Climate data is temporarily unavailable for this area.',
+} as const
+
 /**
  * A data route that has nothing useful to return answers 200 with this shape.
  * Returning 5xx would let a CDN replace the body with its own error page, which
@@ -57,7 +65,8 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
     try {
       terrain = await analyseTerrain(ring)
     } catch (err) {
-      post({ type: 'warning', stage: 'terrain', message: readMessage(err) })
+      console.warn('[LandIQ] terrain unavailable:', err)
+      post({ type: 'warning', stage: 'terrain', message: UNAVAILABLE.terrain })
     }
 
     post({ type: 'progress', stage: 'soil', label: 'Querying soil profile' })
@@ -73,12 +82,14 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
       if (!res.ok) throw new Error(await readError(res))
       const payload = (await res.json()) as SoilMetrics | UnavailablePayload
       if (isUnavailable(payload)) {
-        post({ type: 'warning', stage: 'soil', message: payload.reason || 'The soil service is unavailable.' })
+        console.warn('[LandIQ] soil unavailable:', payload.reason ?? 'no reason supplied')
+        post({ type: 'warning', stage: 'soil', message: UNAVAILABLE.soil })
       } else {
         soil = payload
       }
     } catch (err) {
-      post({ type: 'warning', stage: 'soil', message: readMessage(err) })
+      console.warn('[LandIQ] soil request failed:', err)
+      post({ type: 'warning', stage: 'soil', message: UNAVAILABLE.soil })
     }
 
     post({ type: 'progress', stage: 'climate', label: 'Building ten-year climate normals' })
@@ -91,12 +102,14 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
       if (!res.ok) throw new Error(await readError(res))
       const payload = (await res.json()) as ClimateMetrics | UnavailablePayload
       if (isUnavailable(payload)) {
-        post({ type: 'warning', stage: 'climate', message: payload.reason || 'The climate service is unavailable.' })
+        console.warn('[LandIQ] climate unavailable:', payload.reason ?? 'no reason supplied')
+        post({ type: 'warning', stage: 'climate', message: UNAVAILABLE.climate })
       } else {
         climate = payload
       }
     } catch (err) {
-      post({ type: 'warning', stage: 'climate', message: readMessage(err) })
+      console.warn('[LandIQ] climate request failed:', err)
+      post({ type: 'warning', stage: 'climate', message: UNAVAILABLE.climate })
     }
 
     if (!terrain && !soil && !climate) {

@@ -21,6 +21,8 @@ export interface SoilMetrics {
   drainage: 'poor' | 'moderate' | 'good' | null
   samples: number
   source: string
+  /** True when the value comes from an earlier reading because the source was down. */
+  stale?: boolean
 }
 
 export interface MonthlyClimate {
@@ -46,6 +48,8 @@ export interface ClimateMetrics {
   monthly: MonthlyClimate[]
   yearsAnalysed: number
   source: string
+  /** True when the value comes from an earlier reading because the source was down. */
+  stale?: boolean
 }
 
 export interface ParcelAnalysis {

@@ -36,6 +36,13 @@ export async function GET(req: Request) {
   const cached = await readCache<ClimateMetrics>('climate_cache', gridKey, CACHE_MS)
   if (cached) return NextResponse.json(cached)
 
+  // A previous reading beats a blank gap: serve it flagged as stale.
+  const degrade = async (reason: string) => {
+    const stale = await readCache<ClimateMetrics>('climate_cache', gridKey, Number.MAX_SAFE_INTEGER)
+    if (stale) return NextResponse.json({ ...stale, stale: true })
+    return NextResponse.json({ available: false, reason })
+  }
+
   const end = new Date()
   end.setDate(end.getDate() - 7)
   const start = new Date(end)
@@ -52,18 +59,15 @@ export async function GET(req: Request) {
 
   const res = await fetch(`${ARCHIVE}?${params.toString()}`, { signal: AbortSignal.timeout(15_000) })
   if (!res.ok) {
-    // 200 with available:false, not 502: CDNs rewrite 5xx bodies with their own
-    // error page, which would hide this reason from the interface.
-    return NextResponse.json({
-      available: false,
-      reason: `The climate archive returned ${res.status}.`,
-    })
+    // 200, not 502: CDNs rewrite 5xx bodies with their own error page, which would
+    // hide this reason from the interface.
+    return degrade(`The climate archive returned ${res.status}.`)
   }
 
   const json = (await res.json()) as ArchiveResponse
   const daily = json.daily
   if (!daily?.time?.length) {
-    return NextResponse.json({ available: false, reason: 'No climate record exists for this location.' })
+    return degrade('No climate record exists for this location.')
   }
 
   // Only calendar years the archive covers end to end make usable normals: the
@@ -76,10 +80,7 @@ export async function GET(req: Request) {
   const completeYears = [...years].filter((y) => y !== startYear && y !== endYear).sort((a, b) => a - b)
 
   if (!completeYears.length) {
-    return NextResponse.json({
-      available: false,
-      reason: 'The climate archive returned no complete calendar year.',
-    })
+    return degrade('The climate archive returned no complete calendar year.')
   }
   const completeSet = new Set(completeYears)
 

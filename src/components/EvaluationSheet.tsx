@@ -249,6 +249,7 @@ export default function EvaluationSheet({
                     {w.message}
                   </p>
                 ))}
+                <p className="label-note mt-2">Everything else in this assessment is unaffected.</p>
               </div>
             )}
 

@@ -55,8 +55,22 @@ workspace keeps its own full-screen shell.
 | `NEXT_PUBLIC_CONTACT_EMAIL` | no | Address shown on the legal pages and used as the contact-form fallback. Defaults to `landiq@geodesia.online`. |
 | `RESEND_API_KEY` + `CONTACT_TO` | no | Deliver contact-form messages by email through Resend. |
 | `CONTACT_FROM` | no | Verified Resend sender. Defaults to Resend's onboarding address. |
-| `NEXT_PUBLIC_SUPABASE_URL` | no | Enables the Supabase cache, the hourly report rate limit and contact-message storage. |
+| `NEXT_PUBLIC_SUPABASE_URL` | no | Enables the Supabase cache and contact-message storage. |
 | `SUPABASE_SERVICE_ROLE_KEY` | no | Same; both must be set or those features are skipped. |
+| `REPORT_LIMIT_PER_HOUR` | no | Fair-use ceiling per client address for the paid interpretation call. Default `5`; `0` disables it. |
+| `REPORT_LIMIT_PER_DAY` | no | Daily ceiling per client address. Default `15`. |
+| `REPORT_LIMIT_GLOBAL_PER_DAY` | no | Absolute daily ceiling across all visitors, protecting the API budget. Default `250`. |
+
+## Fair use
+
+Drawing and measuring are free; the interpretation call is the only part that costs money, so it is the part
+that is capped. Counters live in process memory (`src/lib/rate-limit.ts`), keyed by the client address taken
+from `cf-connecting-ip` or `x-forwarded-for`. A restart resets the window early, which is acceptable while the
+service runs on a single instance; when it scales, move the counters into the `report_requests` table that
+`supabase/schema.sql` already provisions.
+
+When a limit is reached `/api/report` answers `429` with a plain-language message and a `Retry-After` header,
+and the interface shows that sentence in place of the interpretation.
 
 The contact form degrades honestly: if neither Resend nor Supabase is configured, `/api/contact` returns
 503 with the published email address and the form shows it instead of pretending the message was sent.

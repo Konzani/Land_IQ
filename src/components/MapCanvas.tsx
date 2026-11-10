@@ -9,6 +9,7 @@ import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'
 import type { Ring } from '../lib/spatial/geometry'
 import { formatDMS } from '../lib/spatial/geometry'
+import Logo from './Logo'
 
 type Basemap = 'imagery' | 'terrain'
 
@@ -150,7 +151,7 @@ export default function MapCanvas({ onParcelDrawn, onCleared, busy }: Props) {
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-start justify-between p-4">
         <div className="pointer-events-auto rounded-sheet border border-white/10 bg-ink/80 px-3 py-2 backdrop-blur">
-          <p className="font-sheet text-[15px] leading-none text-linen-pale">LandIQ</p>
+          <Logo markClassName="h-4 w-4" labelClassName="font-sheet text-[15px]" className="text-linen-pale" />
           <p className="label-note mt-1 leading-none text-linen/55">Land suitability assessment</p>
         </div>
       </div>
