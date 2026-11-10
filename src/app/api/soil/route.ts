@@ -103,7 +103,10 @@ export async function POST(req: Request) {
 
   const points = (body.points ?? []).slice(0, 5)
   if (!points.length) {
-    return NextResponse.json({ error: 'No sample points supplied.' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'No sample points supplied. Send at least one [lon, lat] pair.' },
+      { status: 400 },
+    )
   }
 
   const cacheKey = points

@@ -106,15 +106,19 @@ function readMessage(err: unknown): string {
 }
 
 async function readError(res: Response): Promise<string> {
-  // Read once as text: a crashed route can answer with an HTML error page, and
-  // "Request failed with status 502" alone tells the user nothing useful.
+  // Read once as text: a crashed route or an edge/proxy failure can answer with
+  // an opaque body, and "Request failed with status 502" tells the user nothing.
   const text = await res.text().catch(() => '')
   try {
     const body = JSON.parse(text) as { error?: string }
     if (body?.error) return body.error
   } catch {
-    // Not JSON; fall through to the plain-text path.
+    // Not JSON; fall through to the status-based wording.
   }
+
+  if (res.status === 429) return 'The data service is rate limiting requests.'
+  if (res.status >= 500) return 'The data service is temporarily unavailable.'
+
   const snippet = text
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
