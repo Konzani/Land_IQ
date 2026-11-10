@@ -6,6 +6,10 @@ import type { ParcelAnalysis } from '../../../lib/spatial/types'
 
 export const runtime = 'edge'
 
+// The streamed interpretation usually takes 10-20 s; hosted platforms that honour
+// this need the allowance or they cut the response mid-sentence.
+export const maxDuration = 60
+
 const MODEL = process.env.DEEPSEEK_MODEL ?? 'deepseek-chat'
 
 async function withinRateLimit(req: Request): Promise<boolean> {

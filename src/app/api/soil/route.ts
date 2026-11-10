@@ -6,6 +6,11 @@ const ENDPOINT = 'https://rest.isric.org/soilgrids/v2.0/properties/query'
 const PROPERTIES = ['phh2o', 'soc', 'clay', 'sand', 'silt', 'nitrogen', 'cec']
 const DEPTHS = ['0-5cm', '5-15cm', '15-30cm']
 const CACHE_MS = 1000 * 60 * 60 * 24 * 180
+// Kept short on purpose: hosted platforms commonly cut a request off around
+// 10-15 s, and a soil timeout must not become the whole page's failure.
+const SAMPLE_TIMEOUT_MS = 6_000
+
+export const maxDuration = 30
 
 interface IsricLayer {
   name: string
@@ -47,7 +52,7 @@ async function queryPoint(lon: number, lat: number) {
     headers: { accept: 'application/json' },
     // Without a deadline a stalled SoilGrids request can hold the whole parcel
     // analysis open indefinitely.
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(SAMPLE_TIMEOUT_MS),
   })
   if (!res.ok) throw new Error(`SoilGrids returned ${res.status}`)
   const json = (await res.json()) as { properties?: { layers?: IsricLayer[] } }
@@ -100,7 +105,7 @@ export async function POST(req: Request) {
       const reason = outcome.reason
       const name = reason && typeof reason === 'object' ? (reason as { name?: string }).name : undefined
       if (name === 'TimeoutError' || name === 'AbortError') {
-        failures.push('SoilGrids did not respond within 10 seconds')
+        failures.push(`SoilGrids did not respond within ${SAMPLE_TIMEOUT_MS / 1000} seconds`)
       } else {
         failures.push(reason instanceof Error ? reason.message : 'unknown error')
       }

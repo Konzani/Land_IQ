@@ -28,8 +28,8 @@ function looksLikeEmail(value: string): boolean {
 
 async function deliverByEmail(payload: { name: string; email: string; topic: string; message: string }) {
   const apiKey = process.env.RESEND_API_KEY
-  const to = process.env.CONTACT_TO ?? process.env.CONTACT_EMAIL
-  if (!apiKey || !to) return false
+  const to = process.env.CONTACT_TO ?? process.env.CONTACT_EMAIL ?? siteConfig.contactEmail
+  if (!apiKey) return false
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

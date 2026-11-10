@@ -22,6 +22,16 @@ npm run build       # production build
 npm start           # serve the production build
 ```
 
+## Deployment
+
+Production is served at <https://landiq.geodesia.online> from this repository. The public origin and
+inbox are compiled-in defaults, so a build picks them up without extra configuration; override them with
+`NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL` only when building somewhere else.
+
+`/api/report` and `/api/soil` declare `maxDuration` because both can legitimately hold a request open for
+longer than a default serverless timeout. The soil samples in particular are capped at six seconds each so a
+stalled SoilGrids call degrades to a labelled warning instead of an edge-level 502.
+
 ## Pages
 
 | Route | Purpose |
@@ -41,8 +51,8 @@ workspace keeps its own full-screen shell.
 | --- | --- | --- |
 | `DEEPSEEK_API_KEY` | yes, for the narrative | Streams the interpretation from `/api/report`. Without it the analysis and PDF still work; the narrative panel reports that the service is unconfigured. |
 | `DEEPSEEK_MODEL` | no | Defaults to `deepseek-chat`. |
-| `NEXT_PUBLIC_SITE_URL` | for deployment | Canonical origin used by metadata, `robots.txt`, the sitemap and structured data. Defaults to `http://localhost:3000`. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | for deployment | Address shown on the legal pages and used as the contact-form fallback. |
+| `NEXT_PUBLIC_SITE_URL` | no | Canonical origin used by metadata, `robots.txt`, the sitemap and structured data. Defaults to `https://landiq.geodesia.online`. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | no | Address shown on the legal pages and used as the contact-form fallback. Defaults to `landiq@geodesia.online`. |
 | `RESEND_API_KEY` + `CONTACT_TO` | no | Deliver contact-form messages by email through Resend. |
 | `CONTACT_FROM` | no | Verified Resend sender. Defaults to Resend's onboarding address. |
 | `NEXT_PUBLIC_SUPABASE_URL` | no | Enables the Supabase cache, the hourly report rate limit and contact-message storage. |
