@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getSupabaseAdmin } from '@/lib/supabase/server'
+import { boundedCall, getSupabaseAdmin } from '@/lib/supabase/server'
 import { siteConfig } from '@/lib/site'
 
 const LIMITS = { name: 120, email: 200, topic: 80, message: 5000 }
@@ -54,14 +54,18 @@ async function deliverToDatabase(payload: { name: string; email: string; topic: 
   const db = getSupabaseAdmin()
   if (!db) return false
 
-  const { error } = await db.from('contact_messages').insert({
-    name: payload.name,
-    email: payload.email,
-    topic: payload.topic,
-    message: payload.message,
-  })
+  type InsertResult = { error: { message: string } | null }
+  const result = await boundedCall(
+    db.from('contact_messages').insert({
+      name: payload.name,
+      email: payload.email,
+      topic: payload.topic,
+      message: payload.message,
+    }) as unknown as PromiseLike<InsertResult>,
+    { error: { message: 'The message store did not respond in time.' } },
+  )
 
-  if (error) throw new Error(error.message)
+  if (result.error) throw new Error(result.error.message)
   return true
 }
 
