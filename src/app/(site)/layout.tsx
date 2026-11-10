@@ -49,8 +49,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             </nav>
           </div>
           <p className="mt-4 max-w-[74ch] text-linen/30">
-            Soil: ISRIC SoilGrids (CC BY 4.0). Climate: Open-Meteo ERA5 (CC BY 4.0). Imagery: Esri World Imagery and
-            contributors.
+            Environmental data and imagery are used under their publishers&rsquo; licences and credited in the map, in
+            the indicator tables and in the footer of every downloaded report.
           </p>
         </div>
       </footer>
