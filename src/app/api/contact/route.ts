@@ -109,9 +109,14 @@ export async function POST(req: Request) {
     if (await deliverToDatabase(payload)) return NextResponse.json({ ok: true })
   } catch (err) {
     console.error('Contact delivery failed:', err instanceof Error ? err.message : err)
+    // 503 rather than 502: Cloudflare and similar proxies rewrite 502 bodies with
+    // their own error page, which would hide the fallback address from the form.
     return NextResponse.json(
-      { error: 'The message could not be delivered right now.', fallbackEmail: siteConfig.contactEmail },
-      { status: 502 },
+      {
+        error: 'We could not deliver your message right now. Please email us instead.',
+        fallbackEmail: siteConfig.contactEmail,
+      },
+      { status: 503 },
     )
   }
 
