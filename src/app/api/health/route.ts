@@ -38,6 +38,17 @@ async function checkCache(): Promise<{ configured: boolean; status: CacheStatus 
 export async function GET() {
   const cache = await checkCache()
 
+  // The project hostname is not a credential - it appears in any Supabase client
+  // app and grants nothing without a key - and it is the only way to identify
+  // which project a deployment is pointing at. Never include the key itself.
+  let supabaseHost: string | null = null
+  try {
+    const raw = process.env.NEXT_PUBLIC_SUPABASE_URL
+    if (raw) supabaseHost = new URL(raw).hostname
+  } catch {
+    supabaseHost = null
+  }
+
   return NextResponse.json(
     {
       ok: true,
@@ -45,6 +56,7 @@ export async function GET() {
       integrations: {
         deepseek: process.env.DEEPSEEK_API_KEY ? 'configured' : 'missing',
         supabase: cache.configured ? 'configured' : 'missing',
+        supabaseHost,
         supabaseCache: cache.status,
         resend: process.env.RESEND_API_KEY ? 'configured' : 'missing',
         contactRecipient: process.env.CONTACT_TO || process.env.CONTACT_EMAIL ? 'set' : 'default',
