@@ -34,10 +34,10 @@ export default function ContactPage() {
         <li>What you expected instead, and where that expectation comes from (a lab test, an extension officer, a yield record).</li>
       </ul>
       <p>
-        Soil values come from ISRIC SoilGrids at roughly 250 m resolution and climate from reanalysis grids. Both are
-        modelled surfaces: a real difference between the model and your field is useful information, and we will say
-        plainly when the data is simply too coarse to answer the question you are asking. Rather than invent a value,
-        the assessment leaves a gap and labels it.
+        Our environmental values come from public global datasets rather than from samples taken on your land. They are
+        modelled surfaces at a coarse scale, so a difference between our figures and your own observations may reflect
+        the data rather than an error. When the data cannot answer the question being asked, we say so and leave the
+        gap labelled rather than inventing a value.
       </p>
 
       <h2>About the written interpretation</h2>
