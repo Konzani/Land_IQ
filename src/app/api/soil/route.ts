@@ -8,9 +8,30 @@ const DEPTHS = ['0-5cm', '5-15cm', '15-30cm']
 const CACHE_MS = 1000 * 60 * 60 * 24 * 180
 // Kept short on purpose: hosted platforms commonly cut a request off around
 // 10-15 s, and a soil timeout must not become the whole page's failure.
-const SAMPLE_TIMEOUT_MS = 6_000
+const SAMPLE_TIMEOUT_MS = 4_000
 
 export const maxDuration = 30
+
+/**
+ * Some hosting layers (proxies, custom fetch shims) do not honour
+ * `AbortSignal.timeout`, so the deadline is also enforced in plain JavaScript.
+ * Whichever fires first wins; the signal still cancels the socket where supported.
+ */
+function withDeadline<T>(work: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} did not respond within ${ms / 1000} seconds`)), ms)
+    work.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
 
 interface IsricLayer {
   name: string
@@ -48,12 +69,14 @@ async function queryPoint(lon: number, lat: number) {
   DEPTHS.forEach((d) => params.append('depth', d))
   params.append('value', 'mean')
 
-  const res = await fetch(`${ENDPOINT}?${params.toString()}`, {
-    headers: { accept: 'application/json' },
-    // Without a deadline a stalled SoilGrids request can hold the whole parcel
-    // analysis open indefinitely.
-    signal: AbortSignal.timeout(SAMPLE_TIMEOUT_MS),
-  })
+  const res = await withDeadline(
+    fetch(`${ENDPOINT}?${params.toString()}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(SAMPLE_TIMEOUT_MS),
+    }),
+    SAMPLE_TIMEOUT_MS,
+    'SoilGrids',
+  )
   if (!res.ok) throw new Error(`SoilGrids returned ${res.status}`)
   const json = (await res.json()) as { properties?: { layers?: IsricLayer[] } }
 

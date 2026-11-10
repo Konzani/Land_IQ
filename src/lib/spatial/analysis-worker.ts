@@ -53,6 +53,8 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ points: soilSamplePoints(ring, parcel.centroid) }),
+        // Defensive: never let a stalled route hold the whole assessment open.
+        signal: AbortSignal.timeout(15_000),
       })
       if (!res.ok) throw new Error(await readError(res))
       soil = (await res.json()) as SoilMetrics
@@ -64,7 +66,9 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
     let climate: ClimateMetrics | null = null
     try {
       const [lon, lat] = parcel.centroid
-      const res = await fetch(`/api/climate?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`)
+      const res = await fetch(`/api/climate?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, {
+        signal: AbortSignal.timeout(25_000),
+      })
       if (!res.ok) throw new Error(await readError(res))
       climate = (await res.json()) as ClimateMetrics
     } catch (err) {
