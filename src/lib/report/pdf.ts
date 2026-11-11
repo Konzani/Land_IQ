@@ -311,11 +311,10 @@ export async function buildReport({ analysis, assessments, narrative }: ReportIn
   }
 
   sheet.heading('Crop suitability ranking')
-  sheet.text('S1 highly suitable, S2 moderately suitable, S3 marginally suitable, N not suitable.', {
-    size: 8,
-    color: FAINT,
-    leading: 13,
-  })
+  sheet.text(
+    `${assessments.length} crops screened; the ten leading results are shown below. S1 highly suitable, S2 moderately suitable, S3 marginally suitable, N not suitable.`,
+    { size: 8, color: FAINT, leading: 13 },
+  )
   sheet.gap(4)
   assessments.slice(0, 10).forEach((a, i) => sheet.scoreRow(i + 1, a))
 

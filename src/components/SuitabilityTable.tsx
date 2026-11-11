@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { GROUP_LABEL } from '../lib/agronomy/crops'
 import { CLASS_LABEL, type CropAssessment, type SuitabilityClass } from '../lib/agronomy/suitability'
 
 const CLASS_COLOR: Record<SuitabilityClass, string> = {
@@ -37,7 +38,9 @@ export default function SuitabilityTable({ assessments }: { assessments: CropAss
                 <span className="w-4 text-micro text-ink-faint">{index + 1}</span>
                 <span className="flex-1">
                   <span className="text-sm text-ink">{a.crop.name}</span>
-                  <span className="label-note block italic">{a.crop.botanical}</span>
+                  <span className="label-note block">
+                    <span className="italic">{a.crop.botanical}</span> · {GROUP_LABEL[a.crop.group]}
+                  </span>
                 </span>
                 <span className="h-1.5 w-20 overflow-hidden bg-rule/50" aria-hidden>
                   <span

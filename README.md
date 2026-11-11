@@ -79,8 +79,18 @@ The contact form degrades honestly: if neither Resend nor Supabase is configured
 
 1. `src/components/MapCanvas.tsx` builds the Leaflet map, handles drawing, and emits a `[lon, lat]` ring.
 2. `src/components/Workspace.tsx` posts the ring to `src/lib/spatial/analysis-worker.ts`, a Web Worker that derives geometry (`geometry.ts`), samples terrain, then calls `/api/soil` and `/api/climate`. Each source can fail independently; failures surface as labelled "Partial data" warnings rather than aborting the run.
-3. `src/lib/agronomy/suitability.ts` scores the crops client-side against requirement ranges in `crops.ts`.
+3. `src/lib/agronomy/suitability.ts` scores every crop in the catalogue client-side against the requirement ranges in `src/lib/agronomy/crops/`.
 4. `/api/report` streams the DeepSeek interpretation; `src/lib/report/pdf.ts` assembles the export, including `map-image.ts` for the boundary snapshot.
+
+## Crop model
+
+`src/lib/agronomy/crops/` holds **74 crops across 11 groups** — cereals, grain legumes, roots and tubers, oilseeds, fibre, beverages, tree fruit and nuts, vegetables, fodder, spices and industrial crops. Each entry is data only: tolerated and optimum bands for pH, altitude, rainfall and mean temperature, plus a cold limit, slope ceiling, drainage sensitivity, cycle length and (for annuals) seasonal water requirement.
+
+Scoring is deterministic and runs in the browser, so a site is compared against the whole catalogue on every assessment. It uses a limiting-factor weighting — 55 % of the score comes from the weakest factor, 45 % from the mean — so one hard constraint (an acid soil for maize, a slope for wheat) drags the crop down rather than being averaged away. Factors are soil reaction, altitude, slope, annual rainfall, mean temperature, cold exposure, drainage and **seasonal water balance**: the rainfall of the best matching window for the crop's cycle, measured against its water requirement. Perennials skip the seasonal factor and are judged on annual rainfall.
+
+Classes are S1 (80+), S2 (60–79), S3 (40–59) and N (below 40).
+
+Adding crops costs nothing at runtime. The interpretation prompt carries only the six leading assessments plus the ruled-out summary, so the catalogue can grow without growing the model bill.
 
 `leaflet-draw@1.0.4` is a plain IIFE that expects a global `L`, which webpack's Leaflet build never sets.
 `src/lib/leaflet-global.ts` publishes the global and must stay imported before the plugin.

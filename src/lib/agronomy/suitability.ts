@@ -1,5 +1,5 @@
 import { CROPS, type Crop, type Range } from './crops'
-import type { ParcelAnalysis } from '../spatial/types'
+import type { ClimateMetrics, ParcelAnalysis } from '../spatial/types'
 
 export type SuitabilityClass = 'S1' | 'S2' | 'S3' | 'N'
 
@@ -51,6 +51,41 @@ function classify(score: number): SuitabilityClass {
 const fmtRange = (range: Range, unit: string) =>
   `${range.optMin}\u2013${range.optMax} ${unit} optimum (${range.absMin}\u2013${range.absMax} tolerated)`
 
+/**
+ * Seasonal water balance.
+ *
+ * Annual rainfall alone hides the thing that usually decides an East African
+ * harvest: whether enough rain falls inside the crop's own cycle. This looks at
+ * every rolling window of the length the crop needs and scores the best one
+ * against the crop's water requirement, wrapping across the calendar year so a
+ * short-rains cycle is measured correctly.
+ */
+function seasonalWaterFactor(crop: Crop, climate: ClimateMetrics): FactorScore | null {
+  if (crop.perennial || !crop.waterNeedMm) return null
+  const rain = climate.monthly.map((m) => m.rainfallMm)
+  if (rain.length !== 12) return null
+
+  const months = Math.max(2, Math.min(12, Math.round(((crop.cycleDays[0] + crop.cycleDays[1]) / 2) / 30)))
+
+  let best = 0
+  for (let start = 0; start < 12; start += 1) {
+    let window = 0
+    for (let k = 0; k < months; k += 1) window += rain[(start + k) % 12]
+    if (window > best) best = window
+  }
+
+  const ratio = best / crop.waterNeedMm
+  const score = ratio >= 1 ? 100 : ratio <= 0.5 ? 0 : ((ratio - 0.5) / 0.5) * 100
+
+  return {
+    factor: 'Seasonal water',
+    score,
+    observed: `${Math.round(best)} mm in the best ${months}-month window`,
+    required: `${crop.waterNeedMm} mm over ${months} months`,
+    direction: ratio < 1 ? 'below' : 'within',
+  }
+}
+
 function interventionsFor(crop: Crop, limiting: FactorScore[]): string[] {
   const out: string[] = []
   for (const f of limiting) {
@@ -62,6 +97,10 @@ function interventionsFor(crop: Crop, limiting: FactorScore[]): string[] {
       out.push('Size a drip system for the seasonal deficit and add a storage pan or borehole to cover it.')
     if (f.factor === 'Rainfall' && f.direction === 'above')
       out.push('Prioritise raised beds, cut-off drains and a disease-resistant variety.')
+    if (f.factor === 'Seasonal water')
+      out.push(
+        'Time the cycle to the best rain window and budget supplementary irrigation for the gap; a shorter-maturity variety often closes it more cheaply.',
+      )
     if (f.factor === 'Mean temperature' && f.direction === 'below')
       out.push('Consider tunnel or shade-net production to lift effective growing temperature.')
     if (f.factor === 'Mean temperature' && f.direction === 'above')
@@ -143,6 +182,9 @@ export function assessCrop(crop: Crop, analysis: ParcelAnalysis): CropAssessment
       required: `nights above ${crop.coldLimitC} \u00b0C`,
       direction: margin < 0 || frostPenalty ? 'below' : 'within',
     })
+
+    const season = seasonalWaterFactor(crop, climate)
+    if (season) factors.push(season)
   }
 
   if (soil?.drainage) {

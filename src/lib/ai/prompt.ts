@@ -80,6 +80,7 @@ ${
 }
 
 ENGINE RANKING
+The engine screened ${ranked.length} crops against this site and ranked them all. The six leading results follow.
 ${rankingBlock}
 ${rejected ? `\nRuled out by the engine: ${rejected}.` : ''}
 

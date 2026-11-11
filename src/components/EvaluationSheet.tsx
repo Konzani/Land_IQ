@@ -167,8 +167,8 @@ export default function EvaluationSheet({
             Trace a boundary and this sheet fills in.
           </h2>
           <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-ink-soft">
-            LandIQ measures soil, terrain and climate for the exact area you draw, scores sixteen crops against
-            published requirement ranges, and writes up what the numbers mean.
+            LandIQ measures soil, terrain and climate for the exact area you draw, screens more than seventy crops
+            against published requirement ranges, and writes up what the numbers mean.
           </p>
           <ol className="mt-7 space-y-3">
             {['Draw the parcel on the map', 'Indicators are sampled and scored', 'Download the assessment'].map(
