@@ -63,3 +63,13 @@ begin
   return true;
 end;
 $$;
+
+-- The server talks to PostgREST with the service_role key. Grant explicitly so
+-- this works even in projects whose default privileges have been changed.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.soil_cache to service_role;
+grant select, insert, update, delete on public.climate_cache to service_role;
+grant select, insert, update, delete on public.report_requests to service_role;
+grant select, insert, update, delete on public.contact_messages to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function public.check_rate_limit(text, int) to service_role;
