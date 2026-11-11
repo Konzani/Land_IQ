@@ -48,8 +48,11 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        There are no accounts, no advertising cookies, no third-party analytics and no session recording. Because we
-        set no non-essential cookies, there is no cookie banner to accept.
+        There are no accounts, no advertising cookies and no session recording. We use cookieless, aggregate analytics:
+        page views and a small number of product events, such as &ldquo;an assessment completed&rdquo; or &ldquo;a report
+        was downloaded&rdquo;. Those records carry no name, email, precise location or persistent identifier, and they
+        are not used to track you across other sites. Because nothing is stored on your device, there is no cookie
+        banner to accept.
       </p>
 
       <h2>3. Why we process it, and on what basis</h2>
@@ -78,6 +81,10 @@ export default function PrivacyPage() {
         <li>
           <strong>An AI model provider</strong> — receives the measured indicators when a written interpretation is
           requested. It does not receive your raw boundary.
+        </li>
+        <li>
+          <strong>An analytics provider</strong> — receives aggregate, cookieless page-view and event counts. No
+          identifiers, no cross-site tracking, no data about your parcel.
         </li>
         <li>
           <strong>Our hosting provider</strong>, and — where enabled — <strong>a managed database provider</strong>{' '}

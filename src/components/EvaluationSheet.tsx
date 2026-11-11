@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { track } from '@vercel/analytics/react'
 import type { AnalysisWarning, ParcelAnalysis, WorkerStage } from '../lib/spatial/types'
 import type { CropAssessment } from '../lib/agronomy/suitability'
 import { formatDMS } from '../lib/spatial/geometry'
@@ -144,6 +145,7 @@ export default function EvaluationSheet({
     try {
       const blob = await buildReport({ analysis, assessments, narrative })
       downloadReport(blob, analysis.reference)
+      track('report_downloaded', { feasibility: analysis.feasibility.level })
     } catch (err) {
       setExportError(err instanceof Error ? err.message : 'The report could not be generated.')
     } finally {

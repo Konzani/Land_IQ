@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { track } from '@vercel/analytics/react'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -46,6 +47,7 @@ export default function ContactForm({ fallbackEmail }: { fallbackEmail: string }
       if (res.ok) {
         setStatus('sent')
         form.reset()
+        track('contact_submitted')
         return
       }
 

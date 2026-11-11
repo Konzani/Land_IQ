@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { track } from '@vercel/analytics/react'
 import type { Ring } from '../lib/spatial/geometry'
 import type { AnalysisWarning, ParcelAnalysis, WorkerMessage, WorkerStage } from '../lib/spatial/types'
 import { rankCrops, type CropAssessment } from '../lib/agronomy/suitability'
@@ -80,11 +81,17 @@ export default function Workspace() {
         setError(msg.message)
         setStatus('error')
         setStage(null)
+        track('assessment_failed')
       } else if (msg.type === 'complete') {
+        const ranked = rankCrops(msg.analysis)
         setAnalysis(msg.analysis)
-        setAssessments(rankCrops(msg.analysis))
+        setAssessments(ranked)
         setStatus('ready')
         setStage(null)
+        track('assessment_completed', {
+          feasibility: msg.analysis.feasibility.level,
+          crops_screened: ranked.length,
+        })
         void streamNarrative(msg.analysis)
       }
     }
@@ -110,6 +117,7 @@ export default function Workspace() {
     setNarrative('')
     setAssessments([])
     setAnalysis(null)
+    track('assessment_started')
     workerRef.current?.postMessage({ ring })
   }, [])
 

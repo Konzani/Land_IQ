@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Public_Sans } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import { absoluteUrl, siteConfig } from '@/lib/site'
 import './globals.css'
 
@@ -105,6 +107,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${fraunces.variable} ${publicSans.variable}`}>
       <body>
         {children}
+        <Analytics />
+        <SpeedInsights />
         <script
           type="application/ld+json"
           // Structured data is a static object; escaping < keeps it safe inline.

@@ -32,6 +32,22 @@ inbox are compiled-in defaults, so a build picks them up without extra configura
 longer than a default serverless timeout. The soil samples in particular are capped at six seconds each so a
 stalled SoilGrids call degrades to a labelled warning instead of an edge-level 502.
 
+## Analytics
+
+Vercel Web Analytics and Speed Insights are mounted in the root layout (`<Analytics />` and `<SpeedInsights />` in `src/app/layout.tsx`). They are cookieless, carry no personal identifiers and are not used for cross-site tracking; the privacy notice lists the analytics provider and describes exactly what is measured.
+
+Five product events are sent from the client, alongside normal page views:
+
+| Event | Sent when | Properties |
+| --- | --- | --- |
+| `assessment_started` | a boundary is drawn and the run begins | — |
+| `assessment_completed` | the worker finishes | feasibility level, crops screened |
+| `assessment_failed` | the worker refuses or fails (water, oversized, no data) | — |
+| `report_downloaded` | a PDF export succeeds | feasibility level |
+| `contact_submitted` | the contact form is accepted | — |
+
+Collection only starts once **Web Analytics** and **Speed Insights** are enabled for the project in the Vercel dashboard (Project → Analytics, Project → Speed Insights). No environment variables are required.
+
 ## Pages
 
 | Route | Purpose |
