@@ -40,8 +40,11 @@ async function checkCache(): Promise<{ configured: boolean; status: CacheStatus;
   const code = probe.error.code ?? null
   const message = (probe.error.message ?? '').toLowerCase()
 
-  // 42P01 = relation does not exist: the project answers but schema.sql has not run.
-  if (code === '42P01') return { configured: true, status: 'missing-schema', code }
+  // 42P01 / PGRST205: the project answers and the key is accepted, but schema.sql
+  // has not been applied to it yet.
+  if (code === '42P01' || code === 'PGRST205' || message.includes('could not find the table')) {
+    return { configured: true, status: 'missing-schema', code }
+  }
   // A rejected key: present but not valid for this project.
   if (code === '401' || code === 'PGRST301' || message.includes('invalid api key') || message.includes('jwt')) {
     return { configured: true, status: 'auth-failed', code }
