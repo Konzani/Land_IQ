@@ -16,23 +16,40 @@ interface ProbeResult {
   error: { code?: string; message?: string } | null
 }
 
-type CacheStatus = 'not-configured' | 'reachable' | 'missing-schema' | 'unreachable'
+type CacheStatus =
+  | 'not-configured'
+  | 'reachable'
+  | 'missing-schema'
+  | 'auth-failed'
+  | 'network-error'
+  | 'error'
 
-async function checkCache(): Promise<{ configured: boolean; status: CacheStatus }> {
+async function checkCache(): Promise<{ configured: boolean; status: CacheStatus; code: string | null }> {
   const db = getSupabaseAdmin()
-  if (!db) return { configured: false, status: 'not-configured' }
+  if (!db) return { configured: false, status: 'not-configured', code: null }
 
   const probe = await boundedCall<ProbeResult | null>(
     db.from('soil_cache').select('grid_id').limit(1) as unknown as PromiseLike<ProbeResult>,
     null,
-    1200,
+    2000,
   )
 
-  if (!probe) return { configured: true, status: 'unreachable' }
-  if (!probe.error) return { configured: true, status: 'reachable' }
+  if (!probe) return { configured: true, status: 'network-error', code: 'timeout' }
+  if (!probe.error) return { configured: true, status: 'reachable', code: null }
+
+  const code = probe.error.code ?? null
+  const message = (probe.error.message ?? '').toLowerCase()
+
   // 42P01 = relation does not exist: the project answers but schema.sql has not run.
-  if (probe.error.code === '42P01') return { configured: true, status: 'missing-schema' }
-  return { configured: true, status: 'unreachable' }
+  if (code === '42P01') return { configured: true, status: 'missing-schema', code }
+  // A rejected key: present but not valid for this project.
+  if (code === '401' || code === 'PGRST301' || message.includes('invalid api key') || message.includes('jwt')) {
+    return { configured: true, status: 'auth-failed', code }
+  }
+  if (message.includes('fetch failed') || message.includes('enotfound') || code === 'ENOTFOUND' || code === 'ETIMEDOUT') {
+    return { configured: true, status: 'network-error', code }
+  }
+  return { configured: true, status: 'error', code }
 }
 
 export async function GET() {
@@ -58,6 +75,7 @@ export async function GET() {
         supabase: cache.configured ? 'configured' : 'missing',
         supabaseHost,
         supabaseCache: cache.status,
+        supabaseErrorCode: cache.code,
         resend: process.env.RESEND_API_KEY ? 'configured' : 'missing',
         contactRecipient: process.env.CONTACT_TO || process.env.CONTACT_EMAIL ? 'set' : 'default',
       },
