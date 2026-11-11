@@ -18,6 +18,8 @@ const USER_AGENT = `LandIQ/1.0 (land suitability assessment; ${siteConfig.contac
 const TIMEOUT_MS = 6_000
 const TTL_MS = 7 * 24 * 60 * 60 * 1000
 const MAX_ENTRIES = 2000
+// Bump when the shape or language of cached payloads changes.
+const CACHE_VERSION = 'v2'
 
 interface SitePayload {
   resolved: boolean
@@ -55,9 +57,9 @@ async function elevationAt(lat: number, lon: number): Promise<number | null> {
 
 async function reverseGeocode(lat: number, lon: number) {
   const res = await fetch(
-    `${NOMINATIM}?format=jsonv2&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&zoom=10&addressdetails=1`,
+    `${NOMINATIM}?format=jsonv2&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&zoom=10&addressdetails=1&accept-language=en`,
     {
-      headers: { accept: 'application/json', 'user-agent': USER_AGENT },
+      headers: { accept: 'application/json', 'accept-language': 'en', 'user-agent': USER_AGENT },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     },
   )
@@ -77,7 +79,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Supply numeric lat (-90 to 90) and lon (-180 to 180) parameters.' }, { status: 400 })
   }
 
-  const key = `${lat.toFixed(3)},${lon.toFixed(3)}`
+  const key = `${CACHE_VERSION}:${lat.toFixed(3)},${lon.toFixed(3)}`
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < TTL_MS) {
     return NextResponse.json(hit.payload, { headers: { 'cache-control': 'public, max-age=86400' } })
