@@ -52,11 +52,33 @@ export interface ClimateMetrics {
   stale?: boolean
 }
 
+/** Where the parcel is, resolved from its centroid. */
+export interface SiteLocation {
+  resolved: boolean
+  country: string | null
+  countryCode: string | null
+  admin1: string | null
+  place: string | null
+  isWater: boolean
+  waterNote: string | null
+}
+
+export type FeasibilityLevel = 'viable' | 'marginal' | 'not-viable'
+
+/** Deterministic pre-check of whether cultivation is plausible at all. */
+export interface Feasibility {
+  level: FeasibilityLevel
+  headline: string
+  reasons: string[]
+}
+
 export interface ParcelAnalysis {
   parcel: Parcel
   terrain: TerrainMetrics | null
   soil: SoilMetrics | null
   climate: ClimateMetrics | null
+  location: SiteLocation | null
+  feasibility: Feasibility
   generatedAt: string
   reference: string
 }

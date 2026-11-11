@@ -5,18 +5,22 @@ import { CLASS_LABEL } from '../agronomy/suitability'
 const n = (v: number | null | undefined, digits = 1, unit = '') =>
   v == null || !Number.isFinite(v) ? 'not available' : `${v.toFixed(digits)}${unit}`
 
-export const SYSTEM_PROMPT = `You are a land evaluation specialist writing the interpretation section of a formal agricultural feasibility report for a site in Kenya.
+export const SYSTEM_PROMPT = `You are a land evaluation specialist writing the interpretation section of a formal agricultural feasibility report.
+
+The site can be anywhere in the world. Its country, region and nearest place are given in the measured data when they could be resolved. Use them. Never assume a country that is not stated; if the location is unresolved, describe the site by its coordinates and measured climate rather than inventing a place.
 
 Rules you must follow:
 - Every number in the measured data block has already been computed from satellite and reanalysis datasets. Use those figures exactly. Never invent, round differently, or estimate a value that is not given.
-- The suitability scores and classes were produced by a deterministic FAO-style scoring engine. Do not overturn them. Your job is to explain why the ranking came out the way it did and what a grower should do about it.
+- A feasibility verdict is supplied. If it is "not-viable", say so plainly in your first paragraph and explain the cause. Do not produce a cropping plan for an impossible site; instead say what would have to change, or what the land is realistically suited to.
+- If the verdict is "marginal", build the constraints into the plan instead of writing around them.
+- The suitability scores come from a deterministic screening engine over a fixed crop catalogue. Keep its ranking, but do not pretend the catalogue is exhaustive: where the measured environment falls outside what those crops need, say so and name well-known alternatives from general agronomy, flagged as outside the engine's list. Never invent yields, prices or costs.
 - Where a value is marked "not available", say the assessment is limited by that gap rather than filling it in.
 - Write for a landowner or investor who is not an agronomist: plain sentences, no jargon left unexplained, no marketing tone.
-- Kenyan context matters: reference the long rains and short rains by name where the rainfall pattern warrants it, and stay realistic about smallholder capital.
-- Use British spelling and metric units.`
+- Use the local context of the stated country — seasons, rainfall regime, realistic capital. Use British spelling and metric units.
+- This is an interpretation, not a guarantee of yield or profit.`
 
 export function buildUserPrompt(analysis: ParcelAnalysis, ranked: CropAssessment[]): string {
-  const { parcel, terrain, soil, climate } = analysis
+  const { parcel, terrain, soil, climate, location, feasibility } = analysis
   const [lon, lat] = parcel.centroid
   const top = ranked.slice(0, 6)
 
@@ -35,13 +39,38 @@ export function buildUserPrompt(analysis: ParcelAnalysis, ranked: CropAssessment
     .map((a) => `${a.crop.name} (${a.limiting[0]?.factor ?? 'multiple factors'})`)
     .join(', ')
 
+  const feasibilityBlock = [`- Verdict: ${feasibility.level}`, ...feasibility.reasons.map((reason) => `- ${reason}`)].join(
+    '\n',
+  )
+
+  // For an impossible site the crop screen is not evidence of anything, so do not
+  // hand the model a ranking it might promote into a recommendation.
+  const rankingSection =
+    feasibility.level === 'not-viable'
+      ? `ENGINE RANKING
+The physical screen ran over ${ranked.length} crops, but its output is not meaningful here because cultivation is not viable at this site as drawn.${
+          top[0] ? ` The highest physical fit was ${top[0].crop.name} (${top[0].score}/100), which must not be read as a recommendation.` : ''
+        }`
+      : `ENGINE RANKING
+The engine screened ${ranked.length} crops on physical requirements. The six leading results follow.
+${rankingBlock}
+${rejected ? `\nRuled out by the engine: ${rejected}.` : ''}`
+
   return `MEASURED DATA
+
+Site location
+- Country: ${location?.country ?? 'not resolved'}
+- Region: ${location?.admin1 ?? 'not resolved'}
+- Nearest place: ${location?.place ?? 'not resolved'}
+- Centroid: ${lat.toFixed(5)}, ${lon.toFixed(5)}
 
 Parcel
 - Reference: ${analysis.reference}
 - Area: ${parcel.areaHa.toFixed(2)} ha (${parcel.areaAcres.toFixed(2)} acres)
 - Perimeter: ${Math.round(parcel.perimeterM)} m
-- Centroid: ${lat.toFixed(5)}, ${lon.toFixed(5)}
+
+FEASIBILITY PRE-CHECK (deterministic, computed before crop scoring)
+${feasibilityBlock}
 
 Terrain${terrain ? '' : ': not available'}
 ${
@@ -80,24 +109,25 @@ ${
 }
 
 ENGINE RANKING
-The engine screened ${ranked.length} crops against this site and ranked them all. The six leading results follow.
-${rankingBlock}
-${rejected ? `\nRuled out by the engine: ${rejected}.` : ''}
+${rankingSection.replace('ENGINE RANKING\n', '')}
 
 WRITE THE FOLLOWING SECTIONS IN MARKDOWN, USING THESE EXACT HEADINGS
 
 ## Site character
-Two or three sentences describing what kind of land this is, drawn only from the measured data.
+Two or three sentences describing what kind of land this is, drawn only from the measured data, naming the actual country or region.
+
+## Feasibility
+State the verdict and the single most important constraint, or confirm that the site is workable. Do not repeat every measured value.
 
 ## Why the ranking came out this way
-Explain the leading crop and the reason the next contenders sit below it. Name the specific factor that separates them.
+Explain the leading crop and why the next contenders sit below it. If no crop is genuinely suitable, say that instead of promoting the least bad option.
 
 ## Recommended cropping plan
-A primary crop and one complementary or rotation crop, with the season each should be planted in given the rainfall pattern, and the approximate area split for a parcel of this size.
+For a viable or marginal site: a primary crop and one complementary or rotation crop, with the season to plant given the rainfall pattern and an approximate area split. For a not-viable site: state what would have to change before cultivation is worth attempting, including irrigated or non-crop alternatives if relevant.
 
 ## What to fix before planting
 Concrete interventions tied to the limiting factors above. Give quantities or specifications where the data supports it.
 
 ## Limits of this assessment
-State plainly what a modelled desktop assessment cannot tell them, and which of the measured values most needs confirming with a physical soil test.`
+State plainly what a modelled desktop assessment cannot tell them, and which measured value most needs confirming on the ground.`
 }

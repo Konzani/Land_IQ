@@ -90,6 +90,22 @@ Scoring is deterministic and runs in the browser, so a site is compared against 
 
 Classes are S1 (80+), S2 (60–79), S3 (40–59) and N (below 40).
 
+## Site sanity checks
+
+Before any crop is scored, the tool establishes whether there is land here and whether cultivation is plausible:
+
+- **Location** — `/api/site` resolves the centroid through OpenStreetMap's Nominatim to a country, region and nearest
+  place (cached in process memory; one request per assessment). The written interpretation uses that country and never
+  assumes one.
+- **Water** — Nominatim answers "Unable to geocode" for open sea, lakes and large rivers. Elevation separates sea level
+  from an inland water body. A boundary over water stops with an explanation instead of producing a report.
+- **Size** — boundaries over 100,000 ha are refused as a mis-drag or a region, and parcels over 20,000 ha carry a
+  warning that the ranking is a regional screen.
+- **Feasibility** (`src/lib/spatial/feasibility.ts`) — a deterministic verdict of viable / marginal / not-viable from
+  rainfall, heat, frost, slope, acid or alkaline extremes and area. A not-viable site hides the crop ranking, and the
+  prompt tells the model to state the impossibility and the conditions that would have to change rather than sell a
+  planting plan.
+
 Adding crops costs nothing at runtime. The interpretation prompt carries only the six leading assessments plus the ruled-out summary, so the catalogue can grow without growing the model bill.
 
 `leaflet-draw@1.0.4` is a plain IIFE that expects a global `L`, which webpack's Leaflet build never sets.

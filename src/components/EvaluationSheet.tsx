@@ -152,6 +152,10 @@ export default function EvaluationSheet({
   }
 
   const activeIndex = stage ? STAGES.findIndex((s) => s.id === stage) : -1
+  const locationLabel = analysis?.location?.resolved
+    ? [analysis.location.place, analysis.location.admin1, analysis.location.country].filter(Boolean).join(', ') ||
+      'Location not identified'
+    : 'Location not identified'
 
   return (
     <aside className="sheet-surface relative flex h-full flex-col shadow-sheet">
@@ -235,10 +239,26 @@ export default function EvaluationSheet({
               {formatDMS(analysis.parcel.centroid[1], 'lat')} &nbsp; {formatDMS(analysis.parcel.centroid[0], 'lon')}
               &nbsp;·&nbsp; {Math.round(analysis.parcel.perimeterM)} m perimeter
             </p>
+            <p className="label-note mt-1">{locationLabel}</p>
           </header>
 
           <div className="flex-1 space-y-8 overflow-y-auto px-7 py-6">
             {status === 'working' && <StageList activeIndex={activeIndex} />}
+
+            {analysis.feasibility.level !== 'viable' && (
+              <div
+                className={`border-l-2 pl-3 ${analysis.feasibility.level === 'not-viable' ? 'border-nitisol' : 'border-ochre'}`}
+              >
+                <p className="text-sm text-ink">{analysis.feasibility.headline}</p>
+                <ul className="mt-1 space-y-1">
+                  {analysis.feasibility.reasons.map((reason) => (
+                    <li key={reason} className="label-note">
+                      {reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {warnings.length > 0 && (
               <div className="border-l-2 border-ochre pl-3">
@@ -255,7 +275,14 @@ export default function EvaluationSheet({
 
             <IndicatorTable analysis={analysis} />
 
-            {assessments.length > 0 && <SuitabilityTable assessments={assessments} />}
+            {analysis.feasibility.level === 'not-viable' ? (
+              <p className="border-l-2 border-rule pl-3 text-sm leading-relaxed text-ink-soft">
+                No crop ranking is meaningful for this site. The constraints above have to be resolved before a
+                planting decision exists.
+              </p>
+            ) : (
+              assessments.length > 0 && <SuitabilityTable assessments={assessments} />
+            )}
 
             {(narrative || narrativeStreaming) && <Narrative text={narrative} streaming={narrativeStreaming} />}
           </div>

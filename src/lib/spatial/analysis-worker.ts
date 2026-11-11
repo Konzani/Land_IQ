@@ -1,6 +1,13 @@
-import { describeParcel, buildSampleGrid, pointInRing, type Ring } from './geometry'
+import { buildSampleGrid, describeParcel, pointInRing, type Ring } from './geometry'
 import { analyseTerrain } from './terrain'
-import type { ClimateMetrics, ParcelAnalysis, SoilMetrics, WorkerMessage } from './types'
+import { assessFeasibility } from './feasibility'
+import type {
+  ClimateMetrics,
+  ParcelAnalysis,
+  SiteLocation,
+  SoilMetrics,
+  WorkerMessage,
+} from './types'
 
 const post = (msg: WorkerMessage) => self.postMessage(msg)
 
@@ -12,11 +19,10 @@ const UNAVAILABLE = {
   climate: 'Climate data is temporarily unavailable for this area.',
 } as const
 
-/**
- * A data route that has nothing useful to return answers 200 with this shape.
- * Returning 5xx would let a CDN replace the body with its own error page, which
- * hides the reason from the interface entirely.
- */
+/** Beyond this the boundary is not a field plan; it is a mis-drag or a region. */
+const MAX_AREA_HA = 100_000
+const LARGE_AREA_HA = 20_000
+
 interface UnavailablePayload {
   available: false
   reason?: string
@@ -44,6 +50,20 @@ function soilSamplePoints(ring: Ring, centroid: [number, number]): [number, numb
   return picks
 }
 
+async function resolveLocation(centroid: [number, number]): Promise<SiteLocation | null> {
+  const [lon, lat] = centroid
+  try {
+    const res = await fetch(`/api/site?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!res.ok) return null
+    return (await res.json()) as SiteLocation
+  } catch (err) {
+    console.warn('[LandIQ] location lookup failed:', err)
+    return null
+  }
+}
+
 self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
   const ring = event.data?.ring
   if (!ring || ring.length < 3) {
@@ -57,6 +77,33 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
 
     if (parcel.areaHa < 0.01) {
       post({ type: 'failed', message: 'That parcel is smaller than 100 m2. Draw a larger boundary.' })
+      return
+    }
+
+    if (parcel.areaHa > MAX_AREA_HA) {
+      post({
+        type: 'failed',
+        message: `That boundary covers about ${Math.round(parcel.areaHa).toLocaleString('en-GB')} ha, far larger than a farm or estate. Draw the field you want assessed, or a section of it.`,
+      })
+      return
+    }
+
+    if (parcel.areaHa > LARGE_AREA_HA) {
+      post({
+        type: 'warning',
+        stage: 'geometry',
+        message: `This parcel is about ${Math.round(parcel.areaHa).toLocaleString('en-GB')} ha, so the ranking is a regional screen rather than a field plan.`,
+      })
+    }
+
+    post({ type: 'progress', stage: 'geometry', label: 'Locating the parcel' })
+    const location = await resolveLocation(parcel.centroid)
+
+    if (location?.isWater) {
+      post({
+        type: 'failed',
+        message: `This boundary lies over water, so there is no land to assess. ${location.waterNote ?? ''} Draw a boundary on land.`,
+      })
       return
     }
 
@@ -117,16 +164,20 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
       return
     }
 
+    post({ type: 'progress', stage: 'scoring', label: 'Scoring crop suitability' })
+    const feasibility = assessFeasibility({ parcel, terrain, soil, climate, location })
+
     const analysis: ParcelAnalysis = {
       parcel,
       terrain,
       soil,
       climate,
+      location,
+      feasibility,
       generatedAt: new Date().toISOString(),
       reference: referenceFor(parcel.centroid),
     }
 
-    post({ type: 'progress', stage: 'scoring', label: 'Scoring crop suitability' })
     post({ type: 'complete', analysis })
   } catch (err) {
     post({ type: 'failed', message: readMessage(err) })
@@ -144,7 +195,7 @@ function readMessage(err: unknown): string {
 
 async function readError(res: Response): Promise<string> {
   // Read once as text: a crashed route or an edge/proxy failure can answer with
-  // an opaque body, and "Request failed with status 502" tells the user nothing.
+  // an opaque body, and a status code alone tells the user nothing.
   const text = await res.text().catch(() => '')
   try {
     const body = JSON.parse(text) as { error?: string }

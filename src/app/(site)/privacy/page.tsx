@@ -72,6 +72,10 @@ export default function PrivacyPage() {
           web map.
         </li>
         <li>
+          <strong>A place-name lookup service</strong> — receives the parcel centroid so the report can name the
+          country and nearest town. It receives coordinates only.
+        </li>
+        <li>
           <strong>An AI model provider</strong> — receives the measured indicators when a written interpretation is
           requested. It does not receive your raw boundary.
         </li>

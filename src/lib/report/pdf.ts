@@ -285,8 +285,16 @@ export async function buildReport({ analysis, assessments, narrative }: ReportIn
   sheet.row('Area', `${parcel.areaHa.toFixed(2)} ha  /  ${parcel.areaAcres.toFixed(2)} acres`)
   sheet.row('Perimeter', `${Math.round(parcel.perimeterM)} m`)
   sheet.row('Centroid', `${formatDMS(lat, 'lat')}  ${formatDMS(lon, 'lon')}`)
+  const locationName = [analysis.location?.place, analysis.location?.admin1, analysis.location?.country]
+    .filter(Boolean)
+    .join(', ')
+  sheet.row('Location', locationName || 'Not identified')
   sheet.row('Boundary points', String(parcel.ring.length))
   sheet.row('Assessed', new Date(analysis.generatedAt).toLocaleDateString('en-GB', { dateStyle: 'long' }))
+
+  sheet.heading('Feasibility')
+  sheet.text(analysis.feasibility.headline, { size: 9.5, color: INK, leading: 14 })
+  for (const reason of analysis.feasibility.reasons) sheet.text(`- ${reason}`, { size: 9.5, leading: 14 })
 
   const image = await renderParcelImage(parcel.ring, 1000, 620)
   if (image) {
@@ -310,13 +318,21 @@ export async function buildReport({ analysis, assessments, narrative }: ReportIn
     sheet.gap(6)
   }
 
-  sheet.heading('Crop suitability ranking')
-  sheet.text(
-    `${assessments.length} crops screened; the ten leading results are shown below. S1 highly suitable, S2 moderately suitable, S3 marginally suitable, N not suitable.`,
-    { size: 8, color: FAINT, leading: 13 },
-  )
-  sheet.gap(4)
-  assessments.slice(0, 10).forEach((a, i) => sheet.scoreRow(i + 1, a))
+  if (analysis.feasibility.level === 'not-viable') {
+    sheet.heading('Crop screening')
+    sheet.text(
+      'No crop ranking is meaningful for this site as drawn. The constraints above have to be resolved before a planting decision exists.',
+      { size: 9.5, color: SOFT, leading: 14 },
+    )
+  } else {
+    sheet.heading('Crop suitability ranking')
+    sheet.text(
+      `${assessments.length} crops screened; the ten leading results are shown below. S1 highly suitable, S2 moderately suitable, S3 marginally suitable, N not suitable.`,
+      { size: 8, color: FAINT, leading: 13 },
+    )
+    sheet.gap(4)
+    assessments.slice(0, 10).forEach((a, i) => sheet.scoreRow(i + 1, a))
+  }
 
   const leader = assessments[0]
   if (leader?.interventions.length) {
