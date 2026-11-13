@@ -6,7 +6,7 @@ import ContactForm from './ContactForm'
 export const metadata: Metadata = {
   title: 'Contact',
   description:
-    'Report an inaccurate assessment, ask about a report you downloaded, make a privacy request, or ask how LandIQ measures soil, terrain and climate.',
+    'Report an inaccurate assessment, ask about a report you downloaded, make a privacy request, or ask how Terrafact measures soil, terrain and climate.',
   alternates: { canonical: '/contact' },
 }
 
@@ -27,7 +27,7 @@ export default function ContactPage() {
       <ul>
         <li>
           <strong>The reference code</strong> at the top right of the results sheet — it looks like{' '}
-          <code className="rounded-[2px] bg-ink/5 px-1 py-0.5 text-[0.8em]">LIQ-37M-0421</code>.
+          <code className="rounded-[2px] bg-ink/5 px-1 py-0.5 text-[0.8em]">TFA-37M-0421</code>.
         </li>
         <li>The date of the assessment, or roughly when you drew the boundary.</li>
         <li>Which indicator looks wrong — soil, terrain, climate, the crop ranking, or the written interpretation.</li>

@@ -5,7 +5,7 @@ import { siteConfig } from '@/lib/site'
 export const metadata: Metadata = {
   title: 'Privacy notice',
   description:
-    'What LandIQ processes when you draw a parcel, who receives it, how long it is kept, and the rights you have under the Kenya Data Protection Act 2019.',
+    'What Terrafact processes when you draw a parcel, who receives it, how long it is kept, and the rights you have under the Kenya Data Protection Act 2019.',
   alternates: { canonical: '/privacy' },
 }
 
@@ -109,7 +109,9 @@ export default function PrivacyPage() {
       <p>
         The narrative that accompanies your results is written by a language model from the measured values above it.
         Treat it as interpretation, not as a substitute for a field visit. It is generated on request, is not retained
-        after the response is delivered, and is not a guarantee of yield, profitability or agronomic outcome.
+        after the response is delivered, and is not a guarantee of yield, profitability or agronomic outcome. How the
+        assessment is produced, and what it cannot tell you, is set out in the{' '}
+        <Link href="/methodology">methodology note</Link>.
       </p>
 
       <h2>7. Your rights</h2>

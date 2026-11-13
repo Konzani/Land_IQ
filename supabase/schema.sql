@@ -1,4 +1,4 @@
--- LandIQ backing tables. Run once in the Supabase SQL editor.
+-- Terrafact backing tables. Run once in the Supabase SQL editor.
 -- Everything here is optional: the app degrades to live fetches without it.
 
 create table if not exists public.soil_cache (

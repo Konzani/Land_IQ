@@ -79,7 +79,7 @@ export function checkReportLimit(ip: string, now = Date.now()): LimitVerdict {
       scope: 'global',
       retryAfterSeconds: 3600,
       message:
-        'LandIQ has reached its assessment limit for today. Please try again tomorrow; the limit resets at midnight East Africa Time.',
+        'Terrafact has reached its assessment limit for today. Please try again tomorrow; the limit resets at midnight East Africa Time.',
     }
   }
 

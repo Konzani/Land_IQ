@@ -5,7 +5,7 @@ import { siteConfig } from '@/lib/site'
 export const metadata: Metadata = {
   title: 'Copyright and DMCA',
   description:
-    'What you own when you generate a LandIQ assessment, how to report copyright infringement, our counter-notice process and repeat-infringer policy.',
+    'What you own when you generate a Terrafact assessment, how to report copyright infringement, our counter-notice process and repeat-infringer policy.',
   alternates: { canonical: '/dmca' },
 }
 
@@ -15,7 +15,7 @@ export default function DmcaPage() {
       <p className="label-note">Last updated {siteConfig.updated}</p>
       <h1 className="mt-2 font-sheet text-3xl leading-tight text-ink sm:text-[2.1rem]">Copyright and DMCA</h1>
       <p className="mt-4 text-base leading-relaxed text-ink-soft">
-        This page sets out who owns what, how to report infringement, and how we respond. It covers the LandIQ
+        This page sets out who owns what, how to report infringement, and how we respond. It covers the Terrafact
         service and the reports it produces.
       </p>
 

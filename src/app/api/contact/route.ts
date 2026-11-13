@@ -35,10 +35,10 @@ async function deliverByEmail(payload: { name: string; email: string; topic: str
     method: 'POST',
     headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.CONTACT_FROM ?? `LandIQ <onboarding@resend.dev>`,
+      from: process.env.CONTACT_FROM ?? `Terrafact <onboarding@resend.dev>`,
       to: [to],
       reply_to: payload.email,
-      subject: `[LandIQ] ${payload.topic}`,
+      subject: `[Terrafact] ${payload.topic}`,
       text: `From: ${payload.name} <${payload.email}>\nTopic: ${payload.topic}\n\n${payload.message}`,
     }),
     signal: AbortSignal.timeout(10_000),

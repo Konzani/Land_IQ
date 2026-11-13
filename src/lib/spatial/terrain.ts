@@ -1,4 +1,4 @@
-﻿import { buildSampleGrid, pointInRing, zonalStats, type Ring } from './geometry'
+import { buildSampleGrid, pointInRing, zonalStats, type Ring } from './geometry'
 import type { TerrainMetrics } from './types'
 
 const ELEVATION_ENDPOINT = 'https://api.open-meteo.com/v1/elevation'

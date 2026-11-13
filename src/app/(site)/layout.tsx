@@ -14,7 +14,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
               {siteConfig.tagline}
             </span>
           </Link>
-          <nav aria-label="Site" className="flex items-center gap-5 text-micro uppercase tracking-[0.14em]">
+          <nav aria-label="Site" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-micro uppercase tracking-[0.14em]">
             <Link href="/" className="text-linen/60 transition-colors hover:text-linen-pale">
               Open the map
             </Link>

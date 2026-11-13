@@ -110,7 +110,7 @@ export default function ContactForm({ fallbackEmail }: { fallbackEmail: string }
           rows={7}
           maxLength={5000}
           className={`${FIELD} resize-y`}
-          placeholder="If this is about a specific assessment, include the reference code shown at the top of the sheet (for example LIQ-37M-0421)."
+          placeholder="If this is about a specific assessment, include the reference code shown at the top of the sheet (for example TFA-37M-0421)."
         />
       </div>
 

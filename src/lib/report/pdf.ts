@@ -4,6 +4,7 @@ import type { CropAssessment, SuitabilityClass } from '../agronomy/suitability'
 import { buildIndicatorGroups } from '../../components/IndicatorTable'
 import { renderParcelImage } from './map-image'
 import { formatDMS } from '../spatial/geometry'
+import { siteConfig } from '../site'
 
 const A4: [number, number] = [595.28, 841.89]
 const MARGIN = 56
@@ -363,6 +364,10 @@ export async function buildReport({ analysis, assessments, narrative }: ReportIn
     'Suitability scores come from a deterministic model that compares measured site values against published crop requirement ranges, using a limiting-factor weighting. Soil values are modelled global estimates at roughly 250 m resolution and are not a substitute for a laboratory test of samples taken on site. Climate figures are reanalysis normals and describe the recent past, not a forecast. Confirm effective rooting depth, stoniness and water rights before committing capital.',
     { size: 8.5, color: SOFT, leading: 13 },
   )
+  sheet.text(
+    `How the assessment is produced, and what it cannot tell you: ${siteConfig.url}/methodology. Engine ${siteConfig.version}, ${siteConfig.updated}.`,
+    { size: 7.5, color: FAINT, leading: 11 },
+  )
 
   const total = sheet.pages.length
   sheet.pages.forEach((page, i) => {
@@ -372,7 +377,7 @@ export async function buildReport({ analysis, assessments, narrative }: ReportIn
       thickness: 0.4,
       color: RULE,
     })
-    page.drawText(safe(`LandIQ  ${analysis.reference}`), {
+    page.drawText(safe(`Terrafact  ${analysis.reference}`), {
       x: MARGIN,
       y: MARGIN - 26,
       size: 7.5,
@@ -397,7 +402,7 @@ export function downloadReport(blob: Blob, reference: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `LandIQ-${reference}.pdf`
+  link.download = `Terrafact-${reference}.pdf`
   document.body.appendChild(link)
   link.click()
   link.remove()

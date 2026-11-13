@@ -173,7 +173,7 @@ export default function EvaluationSheet({
             Trace a boundary and this sheet fills in.
           </h2>
           <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-ink-soft">
-            LandIQ measures soil, terrain and climate for the exact area you draw, screens more than seventy crops
+            Terrafact measures soil, terrain and climate for the exact area you draw, screens more than seventy crops
             against published requirement ranges, and writes up what the numbers mean.
           </p>
           <ol className="mt-7 space-y-3">
@@ -309,7 +309,7 @@ export default function EvaluationSheet({
       >
         <p className="text-micro text-ink-faint">Measured data, modelled interpretation.</p>
         <div className="flex items-center gap-4">
-          <Link href="/contact" className="sheet-link">
+          <Link href="/methodology" className="sheet-link">
             How results are made
           </Link>
           <Link href="/privacy" className="sheet-link">

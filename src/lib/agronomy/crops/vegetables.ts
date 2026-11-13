@@ -1,4 +1,4 @@
-﻿import { r, type Crop } from './types'
+import { r, type Crop } from './types'
 
 export const vegetables: Crop[] = [
   {

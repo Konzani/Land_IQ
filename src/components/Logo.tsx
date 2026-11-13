@@ -1,5 +1,5 @@
 /**
- * LandIQ identity.
+ * Terrafact identity.
  *
  * The mark is a surveyed parcel boundary: six irregular corners, a centroid
  * point where indicators are sampled, and a bearing tick leaving the lower-right
@@ -39,7 +39,7 @@ export default function Logo({
       <LogoMark className={markClassName} />
       {showWordmark && (
         <span className={`${labelClassName} leading-none tracking-[-0.015em]`}>
-          Land<span className="tracking-[0.02em]">IQ</span>
+          Terra<span className="tracking-[0.01em]">fact</span>
         </span>
       )}
     </span>

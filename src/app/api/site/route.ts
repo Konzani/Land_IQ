@@ -14,7 +14,7 @@ import { siteConfig } from '@/lib/site'
 const NOMINATIM = 'https://nominatim.openstreetmap.org/reverse'
 const ELEVATION = 'https://api.open-meteo.com/v1/elevation'
 // Nominatim's usage policy asks for an identifying agent with a contact address.
-const USER_AGENT = `LandIQ/1.0 (land suitability assessment; ${siteConfig.contactEmail})`
+const USER_AGENT = `Terrafact/1.0 (land suitability assessment; ${siteConfig.contactEmail})`
 const TIMEOUT_MS = 6_000
 const TTL_MS = 7 * 24 * 60 * 60 * 1000
 const MAX_ENTRIES = 2000

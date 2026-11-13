@@ -37,7 +37,7 @@ function referenceFor(centroid: [number, number]): string {
   const band = String.fromCharCode(65 + Math.floor(((lat + 90) / 180) * 26))
   const zone = Math.floor((lon + 180) / 6) + 1
   const serial = Math.abs(Math.round(lat * 10000) % 9973)
-  return `LIQ-${zone}${band}-${String(serial).padStart(4, '0')}`
+  return `TFA-${zone}${band}-${String(serial).padStart(4, '0')}`
 }
 
 function soilSamplePoints(ring: Ring, centroid: [number, number]): [number, number][] {
@@ -59,7 +59,7 @@ async function resolveLocation(centroid: [number, number]): Promise<SiteLocation
     if (!res.ok) return null
     return (await res.json()) as SiteLocation
   } catch (err) {
-    console.warn('[LandIQ] location lookup failed:', err)
+    console.warn('[Terrafact] location lookup failed:', err)
     return null
   }
 }
@@ -112,7 +112,7 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
     try {
       terrain = await analyseTerrain(ring)
     } catch (err) {
-      console.warn('[LandIQ] terrain unavailable:', err)
+      console.warn('[Terrafact] terrain unavailable:', err)
       post({ type: 'warning', stage: 'terrain', message: UNAVAILABLE.terrain })
     }
 
@@ -129,13 +129,13 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
       if (!res.ok) throw new Error(await readError(res))
       const payload = (await res.json()) as SoilMetrics | UnavailablePayload
       if (isUnavailable(payload)) {
-        console.warn('[LandIQ] soil unavailable:', payload.reason ?? 'no reason supplied')
+        console.warn('[Terrafact] soil unavailable:', payload.reason ?? 'no reason supplied')
         post({ type: 'warning', stage: 'soil', message: UNAVAILABLE.soil })
       } else {
         soil = payload
       }
     } catch (err) {
-      console.warn('[LandIQ] soil request failed:', err)
+      console.warn('[Terrafact] soil request failed:', err)
       post({ type: 'warning', stage: 'soil', message: UNAVAILABLE.soil })
     }
 
@@ -149,13 +149,13 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
       if (!res.ok) throw new Error(await readError(res))
       const payload = (await res.json()) as ClimateMetrics | UnavailablePayload
       if (isUnavailable(payload)) {
-        console.warn('[LandIQ] climate unavailable:', payload.reason ?? 'no reason supplied')
+        console.warn('[Terrafact] climate unavailable:', payload.reason ?? 'no reason supplied')
         post({ type: 'warning', stage: 'climate', message: UNAVAILABLE.climate })
       } else {
         climate = payload
       }
     } catch (err) {
-      console.warn('[LandIQ] climate request failed:', err)
+      console.warn('[Terrafact] climate request failed:', err)
       post({ type: 'warning', stage: 'climate', message: UNAVAILABLE.climate })
     }
 

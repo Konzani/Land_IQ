@@ -16,6 +16,28 @@ interface ProbeResult {
   error: { code?: string; message?: string } | null
 }
 
+type ProviderStatus = 'up' | 'down'
+
+async function probe(url: string, ms = 3000): Promise<ProviderStatus> {
+  try {
+    const res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(ms) })
+    return res.ok ? 'up' : 'down'
+  } catch {
+    return 'down'
+  }
+}
+
+async function providerHealth() {
+  // Cheap, representative reads: one soil sample and one elevation lookup.
+  const [soil, climate] = await Promise.all([
+    probe(
+      'https://rest.isric.org/soilgrids/v2.0/properties/query?lon=36.8219&lat=-1.2921&property=phh2o&depth=0-5cm&value=mean',
+    ),
+    probe('https://api.open-meteo.com/v1/elevation?latitude=-1.2921&longitude=36.8219'),
+  ])
+  return { soil, climate }
+}
+
 type CacheStatus =
   | 'not-configured'
   | 'reachable'
@@ -56,7 +78,7 @@ async function checkCache(): Promise<{ configured: boolean; status: CacheStatus;
 }
 
 export async function GET() {
-  const cache = await checkCache()
+  const [cache, providers] = await Promise.all([checkCache(), providerHealth()])
 
   // The project hostname is not a credential - it appears in any Supabase client
   // app and grants nothing without a key - and it is the only way to identify
@@ -82,6 +104,7 @@ export async function GET() {
         resend: process.env.RESEND_API_KEY ? 'configured' : 'missing',
         contactRecipient: process.env.CONTACT_TO || process.env.CONTACT_EMAIL ? 'set' : 'default',
       },
+      providers,
       limits: limitSettings(),
       checkedAt: new Date().toISOString(),
     },

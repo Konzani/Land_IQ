@@ -14,20 +14,23 @@ const DEFAULT_INBOX = 'landiq@geodesia.online'
 const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_ORIGIN
 
 export const siteConfig = {
-  name: 'LandIQ',
+  name: 'Terrafact',
   tagline: 'Land suitability assessment',
   description:
     'Draw a parcel boundary and get a measured soil, terrain and climate profile with a ranked crop suitability assessment, downloadable as a report.',
   url: rawUrl.replace(/\/+$/, ''),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || DEFAULT_INBOX,
   region: 'Kenya',
-  updated: '10 November 2026',
+  version: '0.4.0',
+  updated: '13 November 2026',
 } as const
 
 export const siteNav = [
+  { href: '/methodology', label: 'Methodology' },
   { href: '/privacy', label: 'Privacy' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/terms', label: 'Terms' },
   { href: '/dmca', label: 'DMCA' },
+  { href: '/contact', label: 'Contact' },
 ] as const
 
 export function absoluteUrl(path = '/'): string {
