@@ -25,90 +25,26 @@ const stageLabel = (id: WorkerStage) => STAGES.find((s) => s.id === id)?.label ?
 
 function StageList({ activeIndex }: { activeIndex: number }) {
   return (
-    <ol className="space-y-2.5">
+    <ol className="mt-5 border-t border-rule/70">
       {STAGES.map((s, i) => {
-        const state = activeIndex > i ? 'done' : activeIndex === i ? 'active' : 'pending'
+        const state = activeIndex > i ? 'complete' : activeIndex === i ? 'in progress' : 'queued'
         return (
-          <li
-            key={s.id}
-            className="stage-row flex items-center gap-3 text-sm"
-            style={{ animationDelay: `${i * 70}ms` }}
-          >
-            <span className="relative flex h-3 w-3 shrink-0 items-center justify-center" aria-hidden>
-              {state === 'done' ? (
-                <svg
-                  viewBox="0 0 12 12"
-                  className="h-3 w-3 text-field"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M2.4 6.3 4.9 8.7 9.6 3.5" />
-                </svg>
-              ) : (
-                <>
-                  {state === 'active' && <span className="absolute inset-0 animate-ping rounded-full bg-nitisol/25" />}
-                  <span className={`h-1.5 w-1.5 rounded-full ${state === 'active' ? 'bg-nitisol' : 'bg-rule'}`} />
-                </>
-              )}
+          <li key={s.id} className="flex items-baseline justify-between gap-4 border-b border-rule/50 py-2">
+            <span className={state === 'queued' ? 'text-ink-faint' : 'text-ink-soft'}>
+              <span className="mr-3 text-micro tabular-nums text-ink-faint">{String(i + 1).padStart(2, '0')}</span>
+              <span className="text-sm">{s.label}</span>
             </span>
-            <span className={state === 'pending' ? 'text-ink-faint' : 'text-ink-soft'}>{s.label}</span>
+            <span
+              className={`text-micro uppercase tracking-[0.12em] ${
+                state === 'in progress' ? 'text-nitisol' : 'text-ink-faint'
+              }`}
+            >
+              {state}
+            </span>
           </li>
         )
       })}
     </ol>
-  )
-}
-
-/**
- * A quiet, document-like progress mark: the parcel outline traces itself, a
- * survey line sweeps across it, and the sample points appear one by one. It is
- * decorative, so it is hidden from assistive technology; the stage list and the
- * live region carry the real progress information.
- */
-function SurveyTrace() {
-  const outline = '46,98 46,42 118,20 214,50 214,98 128,110'
-  const points: [number, number][] = [
-    [92, 72],
-    [126, 58],
-    [168, 70],
-    [146, 92],
-    [192, 80],
-  ]
-
-  return (
-    <svg viewBox="0 0 260 124" className="h-auto w-[190px]" aria-hidden focusable="false">
-      <polygon
-        points={outline}
-        fill="none"
-        stroke="#C4BEAE"
-        strokeWidth="1"
-        strokeLinejoin="round"
-        className="survey-line"
-      />
-      <polygon
-        points={outline}
-        fill="rgba(138,60,34,0.05)"
-        stroke="#8A3C22"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-        className="survey-line-inner"
-      />
-      <line x1="34" y1="24" x2="228" y2="24" stroke="#8A3C22" strokeOpacity="0.45" strokeWidth="1" className="survey-scan" />
-      {points.map(([cx, cy], i) => (
-        <circle
-          key={`${cx}-${cy}`}
-          cx={cx}
-          cy={cy}
-          r="2.3"
-          fill="#4E6636"
-          className="survey-dot"
-          style={{ animationDelay: `${i * 300}ms` }}
-        />
-      ))}
-    </svg>
   )
 }
 
@@ -154,6 +90,8 @@ export default function EvaluationSheet({
   }
 
   const activeIndex = stage ? STAGES.findIndex((s) => s.id === stage) : -1
+  const completed = Math.max(0, activeIndex)
+  const progress = activeIndex < 0 ? 0 : ((activeIndex + 1) / STAGES.length) * 100
   const locationLabel = analysis?.location?.resolved
     ? [analysis.location.place, analysis.location.admin1, analysis.location.country].filter(Boolean).join(', ') ||
       'Location not identified'
@@ -161,12 +99,6 @@ export default function EvaluationSheet({
 
   return (
     <aside className="sheet-surface relative flex h-full flex-col shadow-sheet">
-      {status === 'working' && (
-        <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-rule/30" aria-hidden>
-          <div className="progress-hairline h-full w-1/3 bg-nitisol/70" />
-        </div>
-      )}
-
       {status === 'empty' && (
         <div className="flex flex-1 flex-col justify-end p-7">
           <h2 className="max-w-[22ch] font-sheet text-[26px] leading-[1.15] text-ink">
@@ -204,19 +136,27 @@ export default function EvaluationSheet({
       )}
 
       {(status === 'working' || status === 'ready') && !analysis && (
-        <div
-          className="flex flex-1 flex-col justify-center gap-8 p-7"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <SurveyTrace />
+        <div className="flex flex-1 flex-col justify-between p-7" aria-live="polite" aria-busy="true">
           <div>
-            <h2 className="font-sheet text-xl text-ink">Reading the land…</h2>
-            <p className="mt-2 max-w-[40ch] text-sm leading-relaxed text-ink-soft">
-              Sampling terrain, soil and ten years of climate across the boundary you drew.
+            <p className="label-note">Assessment in progress</p>
+            <h2 className="mt-3 font-sheet text-xl text-ink">Reading the land</h2>
+            <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-ink-soft">
+              Soil, terrain and ten years of climate are being measured for the boundary you drew.
             </p>
           </div>
-          <StageList activeIndex={activeIndex} />
+
+          <div className="mt-10">
+            <div className="h-px w-full bg-rule" aria-hidden>
+              <div
+                className="h-px bg-nitisol transition-[width] duration-[900ms] ease-linear"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <p className="label-note mt-2">
+              {completed} of {STAGES.length} stages complete
+            </p>
+            <StageList activeIndex={activeIndex} />
+          </div>
         </div>
       )}
 

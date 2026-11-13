@@ -108,32 +108,9 @@
     @apply text-nitisol;
   }
 
-  /* Analysis progress: a surveyed parcel that traces itself while the worker runs. */
-  .stage-row {
-    animation: stage-in 520ms cubic-bezier(0.22, 0.75, 0.3, 1) both;
-  }
-
-  .survey-line {
-    stroke-dasharray: 340;
-    animation: survey-draw 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  }
-
-  .survey-line-inner {
-    stroke-dasharray: 340;
-    animation: survey-draw 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) 180ms infinite;
-  }
-
-  .survey-scan {
-    animation: survey-scan 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  }
-
-  .survey-dot {
-    animation: survey-dot 3.4s ease-in-out infinite;
-  }
-
-  .progress-hairline {
-    animation: progress-sweep 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  }
+  /* Analysis progress is a plain rule that advances once per stage. No looping
+     motion: the sheet should read as a document being filled in, not an app
+     demonstrating itself. */
 }
 
 @keyframes score-fill {
@@ -188,78 +165,6 @@
   display: none !important;
 }
 
-@keyframes stage-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes survey-draw {
-  0% {
-    stroke-dashoffset: 340;
-    opacity: 0.15;
-  }
-  35% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  85% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: -340;
-    opacity: 0.15;
-  }
-}
-
-@keyframes survey-scan {
-  0% {
-    transform: translateY(-8px);
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.85;
-  }
-  78% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translateY(66px);
-    opacity: 0;
-  }
-}
-
-@keyframes survey-dot {
-  0%,
-  52% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  68%,
-  88% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes progress-sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -267,32 +172,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  /* Keep the survey graphic legible when motion is suppressed. */
-  .survey-line,
-  .survey-line-inner {
-    animation: none !important;
-    stroke-dasharray: none;
-    opacity: 0.55;
-  }
-
-  .survey-scan,
-  .survey-dot,
-  .progress-hairline {
-    animation: none !important;
-  }
-
-  .survey-scan {
-    display: none;
-  }
-
-  .survey-dot {
-    opacity: 0.75;
-    transform: none;
-  }
-
-  .progress-hairline {
-    opacity: 0.55;
   }
 }
