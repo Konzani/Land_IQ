@@ -53,7 +53,7 @@ export default function TermsPage() {
       <p>
         The user owns the boundary drawn, the assessment generated and the report downloaded, and may use them
         commercially. The {siteConfig.name} name, interface, source code and the curated crop catalogue remain the
-        property of GEODESIA or are used under licence, and may not be copied wholesale into a competing product.
+        property of Alethevis or are used under licence, and may not be copied wholesale into a competing product.
         Attribution requirements attached to the underlying datasets are shown in the map, the footer and the report.
       </p>
 
@@ -74,7 +74,7 @@ export default function TermsPage() {
 
       <h2>8. Liability</h2>
       <p>
-        To the extent permitted by law, GEODESIA is not liable for indirect or consequential loss, or for loss of
+        To the extent permitted by law, Alethevis is not liable for indirect or consequential loss, or for loss of
         profit, arising from use of the service or reliance on an assessment. Where liability cannot be excluded, it is
         limited to the amount paid for the service in the twelve months before the claim, which, while the service is
         free to use, is nil.

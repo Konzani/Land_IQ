@@ -30,10 +30,10 @@ export default function DmcaPage() {
         held.
       </p>
 
-      <h2>2. What GEODESIA owns</h2>
+      <h2>2. What Alethevis owns</h2>
       <p>
         The {siteConfig.name} name, wordmark, interface, source code and curated crop catalogue are the property of
-        GEODESIA or are used under licence. The service may not be presented as another's product, resold under another
+        Alethevis or are used under licence. The service may not be presented as another's product, resold under another
         brand, or its interface copied wholesale into a competing product.
       </p>
 

@@ -19,6 +19,7 @@ export default function Workspace() {
   const [error, setError] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<ParcelAnalysis | null>(null)
   const [assessments, setAssessments] = useState<CropAssessment[]>([])
+  const [measured, setMeasured] = useState<Partial<Record<WorkerStage, string>>>({})
   const [narrative, setNarrative] = useState('')
   const [streaming, setStreaming] = useState(false)
 
@@ -71,6 +72,8 @@ export default function Workspace() {
       const msg = event.data
       if (msg.type === 'progress') {
         setStage(msg.stage)
+      } else if (msg.type === 'measured') {
+        setMeasured((prev) => ({ ...prev, [msg.stage]: msg.detail }))
       } else if (msg.type === 'warning') {
         setWarnings((prev) =>
           prev.some((w) => w.stage === msg.stage && w.message === msg.message)
@@ -117,6 +120,7 @@ export default function Workspace() {
     setNarrative('')
     setAssessments([])
     setAnalysis(null)
+    setMeasured({})
     track('assessment_started')
     workerRef.current?.postMessage({ ring })
   }, [])
@@ -130,6 +134,7 @@ export default function Workspace() {
     setError(null)
     setAnalysis(null)
     setAssessments([])
+    setMeasured({})
     setNarrative('')
   }, [])
 
@@ -147,6 +152,7 @@ export default function Workspace() {
           status={status}
           stage={stage}
           warnings={warnings}
+          measured={measured}
           error={error}
           analysis={analysis}
           assessments={assessments}

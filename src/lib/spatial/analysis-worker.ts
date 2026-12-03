@@ -96,6 +96,12 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
       })
     }
 
+    post({
+      type: 'measured',
+      stage: 'geometry',
+      detail: `${parcel.areaHa.toFixed(2)} ha · ${ring.length} corners`,
+    })
+
     post({ type: 'progress', stage: 'geometry', label: 'Locating the parcel' })
     const location = await resolveLocation(parcel.centroid)
 
@@ -111,6 +117,11 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
     let terrain = null
     try {
       terrain = await analyseTerrain(ring)
+      post({
+        type: 'measured',
+        stage: 'terrain',
+        detail: `${Math.round(terrain.elevation.mean)} m mean · ${terrain.slopeDeg.mean.toFixed(1)}° slope`,
+      })
     } catch (err) {
       console.warn('[Terrafact] terrain unavailable:', err)
       post({ type: 'warning', stage: 'terrain', message: UNAVAILABLE.terrain })
@@ -133,6 +144,11 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
         post({ type: 'warning', stage: 'soil', message: UNAVAILABLE.soil })
       } else {
         soil = payload
+        post({
+          type: 'measured',
+          stage: 'soil',
+          detail: `${payload.samples} samples · ${payload.textureClass ?? 'texture not reported'}`,
+        })
       }
     } catch (err) {
       console.warn('[Terrafact] soil request failed:', err)
@@ -153,6 +169,11 @@ self.onmessage = async (event: MessageEvent<{ ring: Ring }>) => {
         post({ type: 'warning', stage: 'climate', message: UNAVAILABLE.climate })
       } else {
         climate = payload
+        post({
+          type: 'measured',
+          stage: 'climate',
+          detail: `${Math.round(payload.annualRainfallMm)} mm/yr · ${payload.yearsAnalysed} years`,
+        })
       }
     } catch (err) {
       console.warn('[Terrafact] climate request failed:', err)

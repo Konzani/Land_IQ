@@ -23,24 +23,34 @@ const STAGES: { id: WorkerStage; label: string }[] = [
 
 const stageLabel = (id: WorkerStage) => STAGES.find((s) => s.id === id)?.label ?? 'Data'
 
-function StageList({ activeIndex }: { activeIndex: number }) {
+function StageList({
+  activeIndex,
+  measured,
+}: {
+  activeIndex: number
+  measured: Partial<Record<WorkerStage, string>>
+}) {
   return (
     <ol className="mt-5 border-t border-rule/70">
       {STAGES.map((s, i) => {
         const state = activeIndex > i ? 'complete' : activeIndex === i ? 'in progress' : 'queued'
+        const detail = measured[s.id]
         return (
-          <li key={s.id} className="flex items-baseline justify-between gap-4 border-b border-rule/50 py-2">
-            <span className={state === 'queued' ? 'text-ink-faint' : 'text-ink-soft'}>
-              <span className="mr-3 text-micro tabular-nums text-ink-faint">{String(i + 1).padStart(2, '0')}</span>
-              <span className="text-sm">{s.label}</span>
-            </span>
-            <span
-              className={`text-micro uppercase tracking-[0.12em] ${
-                state === 'in progress' ? 'text-nitisol' : 'text-ink-faint'
-              }`}
-            >
-              {state}
-            </span>
+          <li key={s.id} className="border-b border-rule/50 py-2">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className={state === 'queued' ? 'text-ink-faint' : 'text-ink-soft'}>
+                <span className="mr-3 text-micro tabular-nums text-ink-faint">{String(i + 1).padStart(2, '0')}</span>
+                <span className="text-sm">{s.label}</span>
+              </span>
+              <span
+                className={`text-micro uppercase tracking-[0.12em] ${
+                  state === 'in progress' ? 'text-nitisol' : 'text-ink-faint'
+                }`}
+              >
+                {state}
+              </span>
+            </div>
+            {detail && <p className="mt-1 pl-8 text-micro tabular-nums text-ink-faint">{detail}</p>}
           </li>
         )
       })}
@@ -52,6 +62,7 @@ interface Props {
   status: SheetStatus
   stage: WorkerStage | null
   warnings: AnalysisWarning[]
+  measured: Partial<Record<WorkerStage, string>>
   error: string | null
   analysis: ParcelAnalysis | null
   assessments: CropAssessment[]
@@ -64,6 +75,7 @@ export default function EvaluationSheet({
   status,
   stage,
   warnings,
+  measured,
   error,
   analysis,
   assessments,
@@ -138,7 +150,12 @@ export default function EvaluationSheet({
       {(status === 'working' || status === 'ready') && !analysis && (
         <div className="flex flex-1 flex-col justify-between p-7" aria-live="polite" aria-busy="true">
           <div>
-            <p className="label-note">Assessment in progress</p>
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="label-note">Assessment in progress</p>
+              <p className="text-micro tabular-nums text-ink-faint">
+                {String(Math.max(1, activeIndex + 1)).padStart(2, '0')} / {String(STAGES.length).padStart(2, '0')}
+              </p>
+            </div>
             <h2 className="mt-3 font-sheet text-xl text-ink">Reading the land</h2>
             <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-ink-soft">
               Soil, terrain and ten years of climate are being measured for the boundary you drew.
@@ -155,7 +172,7 @@ export default function EvaluationSheet({
             <p className="label-note mt-2">
               {completed} of {STAGES.length} stages complete
             </p>
-            <StageList activeIndex={activeIndex} />
+            <StageList activeIndex={activeIndex} measured={measured} />
           </div>
         </div>
       )}
@@ -185,7 +202,7 @@ export default function EvaluationSheet({
           </header>
 
           <div className="flex-1 space-y-8 overflow-y-auto px-7 py-6">
-            {status === 'working' && <StageList activeIndex={activeIndex} />}
+            {status === 'working' && <StageList activeIndex={activeIndex} measured={measured} />}
 
             {analysis.feasibility.level !== 'viable' && (
               <div

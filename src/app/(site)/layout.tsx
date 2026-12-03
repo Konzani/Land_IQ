@@ -39,7 +39,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p>
-              © {new Date().getFullYear()} {siteConfig.name} · {siteConfig.region}
+              © {new Date().getFullYear()} {siteConfig.company} · {siteConfig.name}
             </p>
             <nav aria-label="Legal" className="flex gap-4">
               {siteNav.map((item) => (
@@ -49,6 +49,13 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
               ))}
             </nav>
           </div>
+          <p className="mt-4 max-w-[74ch]">
+            {siteConfig.name} is a product of{' '}
+            <a href={siteConfig.companyUrl} className="transition-colors hover:text-linen-pale" rel="noreferrer">
+              {siteConfig.company}
+            </a>
+            .
+          </p>
           <p className="mt-4 max-w-[74ch] text-linen/30">
             Environmental data and imagery are used under their publishers&rsquo; licences and credited in the map, in
             the indicator tables and in the footer of every downloaded report.

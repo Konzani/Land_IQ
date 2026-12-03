@@ -93,6 +93,7 @@ export interface AnalysisWarning {
 
 export type WorkerMessage =
   | { type: 'progress'; stage: WorkerStage; label: string }
+  | { type: 'measured'; stage: WorkerStage; detail: string }
   | { type: 'warning'; stage: WorkerStage; message: string }
   | { type: 'complete'; analysis: ParcelAnalysis }
   | { type: 'failed'; message: string }

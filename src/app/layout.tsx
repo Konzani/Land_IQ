@@ -38,9 +38,9 @@ export const metadata: Metadata = {
     'Kenya agriculture',
     'farmland evaluation',
   ],
-  authors: [{ name: siteConfig.name, url: siteConfig.url }],
-  creator: siteConfig.name,
-  publisher: siteConfig.name,
+  authors: [{ name: siteConfig.company, url: siteConfig.companyUrl }],
+  creator: siteConfig.company,
+  publisher: siteConfig.company,
   alternates: { canonical: '/' },
   category: 'agriculture',
   openGraph: {
@@ -75,9 +75,9 @@ const structuredData = {
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': absoluteUrl('/#organization'),
-      name: siteConfig.name,
-      url: siteConfig.url,
+      '@id': `${siteConfig.companyUrl}/#organization`,
+      name: siteConfig.company,
+      url: siteConfig.companyUrl,
       email: siteConfig.contactEmail,
       description: siteConfig.description,
     },
@@ -89,7 +89,7 @@ const structuredData = {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
       description: siteConfig.description,
-      publisher: { '@id': absoluteUrl('/#organization') },
+      publisher: { '@id': `${siteConfig.companyUrl}/#organization` },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: [
         'Parcel boundary drawing on satellite imagery',

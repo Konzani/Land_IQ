@@ -50,7 +50,7 @@ export default function MethodologyPage() {
         responsible is named.
       </p>
       <p>
-        The ranges and the weighting are maintained by GEODESIA and are not published in full. Questions about a
+        The ranges and the weighting are maintained by Alethevis and are not published in full. Questions about a
         particular result can be raised through the <Link href="/contact">contact form</Link>.
       </p>
 

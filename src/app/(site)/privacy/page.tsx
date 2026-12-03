@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
       <h2>1. Controller</h2>
       <p>
-        GEODESIA is the data controller for the processing described here, under the Kenya Data Protection Act 2019. The
+        Alethevis is the data controller for the processing described here, under the Kenya Data Protection Act 2019. The
         contact address is <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
       </p>
 

@@ -24,13 +24,20 @@ npm start           # serve the production build
 
 ## Deployment
 
-Production is served at <https://landiq.geodesia.online> from this repository. The public origin and
-inbox are compiled-in defaults, so a build picks them up without extra configuration; override them with
-`NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL` only when building somewhere else.
+Production is served at <https://terrafact.alethevis.org> from this repository. It is a Vercel deployment behind
+the company site at <https://www.alethevis.org>.
+
+The canonical origin and inbox are compiled-in defaults, so a build is correct without extra configuration.
+`src/lib/site.ts` also refuses to publish a retired host or mailbox even if an environment variable still points
+at one; `LEGACY_HOSTS` lists those hosts and `src/middleware.ts` sends any request that arrives on one of them to
+the canonical origin with a 308.
 
 `/api/report` and `/api/soil` declare `maxDuration` because both can legitimately hold a request open for
 longer than a default serverless timeout. Soil samples are capped at four seconds each so a stalled SoilGrids
 call degrades to a labelled warning instead of an edge-level 502.
+
+When the domain changes again, update `DEFAULT_ORIGIN` and `DEFAULT_INBOX` in `src/lib/site.ts`, add the old host
+to `LEGACY_HOSTS`, and keep the old domain mapped with its redirect for at least a year.
 
 ## Analytics
 
@@ -69,8 +76,9 @@ workspace keeps its own full-screen shell.
 | --- | --- | --- |
 | `DEEPSEEK_API_KEY` | yes, for the narrative | Streams the interpretation from `/api/report`. Without it the analysis and PDF still work; the narrative panel reports that the service is unconfigured. |
 | `DEEPSEEK_MODEL` | no | Defaults to `deepseek-chat`. |
-| `NEXT_PUBLIC_SITE_URL` | no | Canonical origin used by metadata, `robots.txt`, the sitemap and structured data. Defaults to `https://landiq.geodesia.online`. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | no | Address shown on the legal pages and used as the contact-form fallback. Defaults to `landiq@geodesia.online`. |
+| `NEXT_PUBLIC_SITE_URL` | no | Canonical origin used by metadata, `robots.txt`, the sitemap and structured data. Defaults to `https://terrafact.alethevis.org`; a retired host is ignored. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | no | Address shown on the legal pages and used as the contact-form fallback. Defaults to `contact@alethevis.org`; a `@geodesia.online` value is ignored. |
+| `LEGACY_HOSTS` | no | Comma-separated retired hosts that should redirect to the canonical origin. Defaults to `landiq.geodesia.online`. |
 | `RESEND_API_KEY` + `CONTACT_TO` | no | Deliver contact-form messages by email through Resend. |
 | `CONTACT_FROM` | no | Verified Resend sender. Defaults to Resend's onboarding address. |
 | `NEXT_PUBLIC_SUPABASE_URL` | no | Enables the Supabase cache and contact-message storage. |
@@ -176,8 +184,19 @@ the scoring tables themselves are deterministic.
 
 ## Brand
 
-The product was renamed from **Land IQ** to **Terrafact** on 13 November 2026: a US company trading as Land IQ
-specialises in crop mapping, so the name was a genuine conflict. The subdomain, inbox and repository keep their
-old names for now — `landiq.geodesia.online` is a technical detail, not the brand — and `siteConfig.name` in
-`src/lib/site.ts` is the single switch for the display name. Before investing in the name, get a trademark
-screen in Kenya (KIPI) and the markets you intend to sell into.
+Two names changed, and they are separate things.
+
+The product is **Terrafact**. It was renamed from Land IQ because a US company trading as Land IQ specialises in
+crop mapping. The wordmark, favicon, reports, legal pages and reference codes (`TFA-`) all follow
+`siteConfig.name` in `src/lib/site.ts`.
+
+The company is **Alethevis**, at <https://www.alethevis.org>, formerly GEODESIA at geodesia.online. The company
+name appears as the data controller in the privacy notice, as the owner in the copyright and DMCA pages, as the
+publisher in structured data, and in the site footer. `siteConfig.company` is the single switch for it.
+
+The product lives at `terrafact.alethevis.org`. The retired host `landiq.geodesia.online` is listed in
+`LEGACY_HOSTS` and permanently redirects to the canonical origin. The old mailbox is refused the same way, so a
+stale environment variable cannot republish a dead address.
+
+Before investing further in either name, get a trademark screen in Kenya (KIPI) and in the markets you intend to
+sell into.

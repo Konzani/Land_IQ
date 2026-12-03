@@ -26,7 +26,7 @@ const args = Object.fromEntries(
     }),
 )
 
-const base = (args.base || 'https://landiq.geodesia.online').replace(/\/+$/, '')
+const base = (args.base || 'https://terrafact.alethevis.org').replace(/\/+$/, '')
 const step = Number(args.step || 0.05)
 const concurrency = Math.max(1, Math.min(4, Number(args.concurrency || 2)))
 const bbox = (args.bbox || '33.9,-4.7,41.9,5.0').split(',').map(Number)
